@@ -1,9 +1,9 @@
 "use client";
 
 import { CopilotChat } from "@/components/copilot-chat";
-import { TuningForkIcon, AgentIcon, PrdIcon, LogsIcon, ApiIcon } from "@/components/icons";
+import { TuningForkIcon, AgentIcon, PrdIcon, LogsIcon, TestIcon } from "@/components/icons";
 
-type Panel = "prd" | "logs" | "api";
+type Panel = "prd" | "logs" | "test";
 
 interface HubViewProps {
   onOpenPanel: (panel: Panel) => void;
@@ -29,10 +29,10 @@ const TOOL_CARDS: { id: Panel; title: string; description: string; icon: React.R
     iconBorder: "#2e2812",
   },
   {
-    id: "api",
-    title: "API Testing",
-    description: "Build, generate, execute",
-    icon: <ApiIcon />,
+    id: "test",
+    title: "Test Automation",
+    description: "AI-powered browser testing",
+    icon: <TestIcon />,
     accent: "#34d399",
     iconBg: "linear-gradient(135deg, #0a120e, #0e1812)",
     iconBorder: "#1a2e22",

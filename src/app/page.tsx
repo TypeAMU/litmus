@@ -5,10 +5,10 @@ import { HubView } from "@/components/hub-view";
 import { PanelShell } from "@/components/panel-shell";
 import { PrdPanel } from "@/components/panels/prd-panel";
 import { LogPanel } from "@/components/panels/log-panel";
-import { ApiPanel } from "@/components/panels/api-panel";
-import { PrdIcon, LogsIcon, ApiIcon } from "@/components/icons";
+import { TestPanel } from "@/components/panels/test-panel";
+import { PrdIcon, LogsIcon, TestIcon } from "@/components/icons";
 
-type ActivePanel = null | "prd" | "logs" | "api";
+type ActivePanel = null | "prd" | "logs" | "test";
 
 const PANEL_CONFIG = {
   prd: {
@@ -23,11 +23,11 @@ const PANEL_CONFIG = {
     accentColor: "#f59e0b",
     component: LogPanel,
   },
-  api: {
-    title: "API Testing",
-    icon: <ApiIcon />,
+  test: {
+    title: "Test Automation",
+    icon: <TestIcon />,
     accentColor: "#34d399",
-    component: ApiPanel,
+    component: TestPanel,
   },
 } as const;
 
