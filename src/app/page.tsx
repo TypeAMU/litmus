@@ -9,7 +9,6 @@ import { CopilotChat } from "@/components/copilot-chat";
 import {
   FileText,
   Loader2,
-  ShieldCheck,
   FileUp,
   ArrowLeft,
 } from "lucide-react";
@@ -237,62 +236,63 @@ export default function Home() {
       <div className="flex-1 overflow-hidden">
         {/* ── Landing ── */}
         {view === "landing" && (
-          <div className="bg-mesh bg-dots bg-noise h-full relative">
+          <div className="landing-bg landing-grid h-full">
             <div className="flex flex-col items-center justify-center h-full px-6">
-              {/* Hero — upper center */}
-              <div className="text-center mb-10">
-                <h1 className="text-4xl font-bold tracking-tight">
-                  Tests Assured Copilot
-                </h1>
-                <p className="text-base text-muted-foreground mt-3 max-w-lg mx-auto">
-                  Upload a requirements document. Get a complete QA
-                  package — test plans, test cases, risk assessments,
-                  and traceability matrices.
-                </p>
-              </div>
+              {/* Glow-bordered center panel */}
+              <div className="glow-border glow-border-shadow w-full max-w-xl">
+                <div className="rounded-[1.25rem] bg-background card-textured px-8 py-10 md:px-10 md:py-12 flex flex-col items-center">
+                  {/* Eyebrow */}
+                  <span className="text-[10px] font-medium tracking-[0.25em] uppercase text-muted-foreground/50 mb-5">
+                    AI-Powered Test Engineering
+                  </span>
 
-              {/* Upload action — centered */}
-              <div className="w-full max-w-xl">
-                <div
-                  className={`rounded-2xl border bg-background/70 backdrop-blur-md shadow-lg transition-all cursor-pointer ${
-                    dragOver
-                      ? "border-primary bg-primary/5 shadow-xl"
-                      : "border-border/40 hover:border-border/60 hover:shadow-xl"
-                  }`}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setDragOver(true);
-                  }}
-                  onDragLeave={() => setDragOver(false)}
-                  onDrop={handleDrop}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <div className="px-6 py-8 flex flex-col items-center gap-3">
-                    {isUploading ? (
-                      <>
-                        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                        <p className="text-sm text-muted-foreground">Parsing document...</p>
-                      </>
-                    ) : (
-                      <>
-                        <FileUp className="h-6 w-6 text-muted-foreground/60" />
-                        <div className="text-center">
-                          <p className="text-sm font-medium">
-                            Drop your document here, or click to browse
+                  {/* Hero */}
+                  <h1 className="text-hero text-5xl md:text-6xl font-bold tracking-[-0.03em] text-center leading-[1.08]">
+                    Tests Assured
+                    <br />
+                    Copilot
+                  </h1>
+
+                  <p className="text-sm text-muted-foreground/70 mt-4 max-w-sm text-center leading-relaxed">
+                    Upload a requirements document. Get a complete
+                    QA package in minutes.
+                  </p>
+
+                  {/* Copilot chat — directly under hero */}
+                  <div className="w-full mt-7">
+                    <CopilotChat />
+                  </div>
+
+                  {/* Upload zone */}
+                  <div
+                    className={`w-full mt-6 rounded-xl cursor-pointer transition-all duration-300 drop-border ${
+                      dragOver ? "drop-active" : ""
+                    }`}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDragOver(true);
+                    }}
+                    onDragLeave={() => setDragOver(false)}
+                    onDrop={handleDrop}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <div className="px-6 py-7 flex flex-col items-center gap-3">
+                      {isUploading ? (
+                        <>
+                          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground/50" />
+                          <p className="text-sm text-muted-foreground/60">Parsing document...</p>
+                        </>
+                      ) : (
+                        <>
+                          <FileUp className="h-5 w-5 text-muted-foreground/30" />
+                          <p className="text-sm font-medium text-muted-foreground/60">
+                            Drop your PRD here
                           </p>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            PDF, DOCX, TXT, or Markdown
-                          </p>
-                        </div>
-                      </>
-                    )}
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-
-              {/* Chat — below upload */}
-              <div className="w-full max-w-xl mt-6">
-                <CopilotChat />
               </div>
             </div>
           </div>
@@ -300,65 +300,58 @@ export default function Home() {
 
         {/* ── Upload ── */}
         {view === "upload" && (
-          <div className="bg-mesh bg-dots bg-noise h-full relative">
+          <div className="landing-bg landing-grid h-full">
             <div className="flex flex-col items-center justify-center h-full px-6">
-              <div className="w-full max-w-xl space-y-6">
-                <button
-                  onClick={() => setView("landing")}
-                  className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  Back
-                </button>
+              <div className="glow-border glow-border-shadow w-full max-w-xl">
+                <div className="rounded-[1.25rem] bg-background card-textured px-8 py-10 md:px-10 md:py-12 flex flex-col items-center">
+                  <button
+                    onClick={() => setView("landing")}
+                    className="self-start flex items-center gap-1.5 text-xs text-muted-foreground/50 hover:text-foreground/70 transition-colors mb-6"
+                  >
+                    <ArrowLeft className="h-3 w-3" />
+                    Back
+                  </button>
 
-                <div className="text-center space-y-2">
-                  <h2 className="text-2xl font-bold tracking-tight">
+                  <h2 className="text-2xl font-bold tracking-tight text-center">
                     Add your document
                   </h2>
-                  <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-                    Upload a PRD, functional spec, user stories, or any
-                    document that describes what needs to be tested.
+                  <p className="text-sm text-muted-foreground/60 mt-2 max-w-sm text-center">
+                    Upload a PRD, functional spec, or user stories.
                   </p>
-                </div>
 
-                <div
-                  className={`rounded-2xl border bg-background/70 backdrop-blur-md shadow-lg transition-all cursor-pointer ${
-                    dragOver
-                      ? "border-primary bg-primary/5 shadow-xl"
-                      : "border-border/40 hover:border-border/60 hover:shadow-xl"
-                  }`}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setDragOver(true);
-                  }}
-                  onDragLeave={() => setDragOver(false)}
-                  onDrop={handleDrop}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <div className="px-6 py-12 flex flex-col items-center gap-3">
-                    {isUploading ? (
-                      <>
-                        <Loader2 className="h-7 w-7 animate-spin text-primary" />
-                        <p className="text-sm text-muted-foreground">Parsing document...</p>
-                      </>
-                    ) : (
-                      <>
-                        <FileUp className="h-7 w-7 text-muted-foreground/60" />
-                        <div className="text-center">
-                          <p className="text-sm font-medium">
-                            Drop your document here, or click to browse
+                  <div
+                    className={`w-full mt-8 rounded-xl cursor-pointer transition-all duration-300 drop-border ${
+                      dragOver ? "!border-solid !border-[oklch(0.65_0.14_285_/_0.5)] bg-[oklch(0.80_0.06_285_/_0.06)]" : ""
+                    }`}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDragOver(true);
+                    }}
+                    onDragLeave={() => setDragOver(false)}
+                    onDrop={handleDrop}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <div className="px-6 py-10 flex flex-col items-center gap-3">
+                      {isUploading ? (
+                        <>
+                          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground/50" />
+                          <p className="text-sm text-muted-foreground/60">Parsing document...</p>
+                        </>
+                      ) : (
+                        <>
+                          <FileUp className="h-5 w-5 text-muted-foreground/30" />
+                          <p className="text-sm font-medium text-muted-foreground/60">
+                            Drop your PRD here
                           </p>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            PDF, DOCX, TXT, or Markdown
-                          </p>
-                        </div>
-                      </>
-                    )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="w-full mt-6">
+                    <CopilotChat />
                   </div>
                 </div>
-
-                {/* Chat */}
-                <CopilotChat />
               </div>
             </div>
           </div>
@@ -366,67 +359,72 @@ export default function Home() {
 
         {/* ── Analysis Dashboard ── */}
         {view === "analysis" && (
-          <ScrollArea className="h-full">
-            <div className="max-w-4xl mx-auto p-6 space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h1 className="text-lg font-semibold tracking-tight">
-                    Tests Assured Copilot
-                  </h1>
-                  <p className="text-xs text-muted-foreground">
-                    AI-powered test engineering
+          <div className="landing-bg landing-grid h-full">
+            <ScrollArea className="h-full">
+              <div className="max-w-4xl mx-auto p-6 md:p-8 space-y-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h1 className="text-hero text-base font-semibold tracking-[-0.01em]">
+                      Tests Assured Copilot
+                    </h1>
+                    <p className="text-[11px] text-muted-foreground/50 tracking-wide uppercase mt-0.5">
+                      AI-powered test engineering
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    {file && (
+                      <Badge
+                        variant="secondary"
+                        className="flex items-center gap-1.5 px-2.5 py-1 bg-background/60 border border-border/20"
+                      >
+                        <FileText className="h-3 w-3 text-muted-foreground/60" />
+                        <span className="max-w-40 truncate text-xs font-normal">{file.name}</span>
+                      </Badge>
+                    )}
+                    {totalCount > 0 && (
+                      <Badge variant="outline" className="text-[11px] tabular-nums font-normal border-border/20">
+                        {completedCount}/{totalCount}
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+
+                {totalCount > 0 && completedCount < totalCount && (
+                  <div className="w-full bg-muted/40 rounded-full h-1 overflow-hidden">
+                    <div
+                      className="h-1 rounded-full transition-all duration-500"
+                      style={{
+                        width: `${(completedCount / totalCount) * 100}%`,
+                        background: "linear-gradient(90deg, oklch(0.58 0.16 272), oklch(0.65 0.12 278))",
+                      }}
+                    />
+                  </div>
+                )}
+
+                <div className="space-y-3">
+                  {sections.map((section) => (
+                    <SectionCard
+                      key={section.id}
+                      id={section.id}
+                      title={section.title}
+                      description={section.description}
+                      status={section.status}
+                      content={section.content}
+                      deeperPrompts={section.deeperPrompts}
+                      documentId={file?.id || ""}
+                      onRegenerate={() => generateSection(section.id)}
+                    />
+                  ))}
+                </div>
+
+                {completedCount === totalCount && totalCount > 0 && (
+                  <p className="text-center text-xs text-muted-foreground/50 py-6">
+                    Expand any section to refine or go deeper.
                   </p>
-                </div>
-                <div className="flex items-center gap-3">
-                  {file && (
-                    <Badge
-                      variant="secondary"
-                      className="flex items-center gap-1.5 pl-2.5 pr-2.5 py-1"
-                    >
-                      <FileText className="h-3 w-3" />
-                      <span className="max-w-40 truncate text-xs">{file.name}</span>
-                    </Badge>
-                  )}
-                  {totalCount > 0 && (
-                    <Badge variant="outline" className="text-xs">
-                      {completedCount}/{totalCount}
-                    </Badge>
-                  )}
-                </div>
+                )}
               </div>
-
-              {totalCount > 0 && completedCount < totalCount && (
-                <div className="w-full bg-muted rounded-full h-1">
-                  <div
-                    className="bg-primary h-1 rounded-full transition-all duration-500"
-                    style={{ width: `${(completedCount / totalCount) * 100}%` }}
-                  />
-                </div>
-              )}
-
-              <div className="space-y-3">
-                {sections.map((section) => (
-                  <SectionCard
-                    key={section.id}
-                    id={section.id}
-                    title={section.title}
-                    description={section.description}
-                    status={section.status}
-                    content={section.content}
-                    deeperPrompts={section.deeperPrompts}
-                    documentId={file?.id || ""}
-                    onRegenerate={() => generateSection(section.id)}
-                  />
-                ))}
-              </div>
-
-              {completedCount === totalCount && totalCount > 0 && (
-                <p className="text-center text-xs text-muted-foreground py-6">
-                  Expand any section to refine or go deeper.
-                </p>
-              )}
-            </div>
-          </ScrollArea>
+            </ScrollArea>
+          </div>
         )}
       </div>
 

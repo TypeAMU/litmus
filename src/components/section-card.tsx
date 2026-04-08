@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
@@ -75,10 +74,13 @@ function GeneratingProgress({ content }: { content: string }) {
           {Math.round(displayProgress)}%
         </span>
       </div>
-      <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
+      <div className="w-full bg-muted/40 rounded-full h-1.5 overflow-hidden">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-primary/80 to-primary transition-all duration-500 ease-out"
-          style={{ width: `${displayProgress}%` }}
+          className="h-full rounded-full transition-all duration-500 ease-out"
+          style={{
+            width: `${displayProgress}%`,
+            background: "linear-gradient(90deg, oklch(0.58 0.16 272), oklch(0.65 0.12 278))",
+          }}
         />
       </div>
     </div>
@@ -181,7 +183,7 @@ export function SectionCard({
   }
 
   return (
-    <Card className="overflow-hidden">
+    <div className="section-card card-textured overflow-hidden rounded-xl border border-[oklch(0.72_0.08_272_/_0.15)]">
       {/* Header — always visible, clickable */}
       <button
         onClick={() => status === "complete" && setExpanded(!expanded)}
@@ -195,13 +197,13 @@ export function SectionCard({
                 <Badge variant="secondary" className="text-[10px]">Pending</Badge>
               )}
               {status === "generating" && (
-                <Badge className="text-[10px] bg-blue-500/10 text-blue-600 border-blue-200">
+                <Badge className="text-[10px] bg-[oklch(0.60_0.16_272_/_0.10)] text-[oklch(0.50_0.18_272)] border-[oklch(0.70_0.12_272_/_0.25)]">
                   <Loader2 className="h-2.5 w-2.5 animate-spin mr-1" />
                   Generating
                 </Badge>
               )}
               {status === "complete" && (
-                <Badge className="text-[10px] bg-green-500/10 text-green-600 border-green-200">
+                <Badge className="text-[10px] bg-[oklch(0.65_0.12_272_/_0.08)] text-[oklch(0.50_0.14_272)] border-[oklch(0.70_0.10_272_/_0.20)]">
                   Complete
                 </Badge>
               )}
@@ -221,14 +223,14 @@ export function SectionCard({
 
       {/* Progress bar during generation */}
       {status === "generating" && (
-        <div className="border-t">
+        <div className="border-t border-[oklch(0.72_0.08_272_/_0.12)]">
           <GeneratingProgress content={content} />
         </div>
       )}
 
       {/* Expanded content — only shown when complete */}
       {expanded && status === "complete" && (
-        <div className={`border-t ${justCompleted ? "animate-in fade-in-0 slide-in-from-top-2 duration-500" : ""}`}>
+        <div className={`border-t border-[oklch(0.72_0.08_272_/_0.12)] ${justCompleted ? "animate-in fade-in-0 slide-in-from-top-2 duration-500" : ""}`}>
           {/* Main content */}
           <div className="px-6 py-4">
             <div className="section-content prose prose-sm max-w-none dark:prose-invert">
@@ -240,7 +242,7 @@ export function SectionCard({
 
           {/* Refinements thread */}
           {refinements.length > 0 && (
-            <div className="border-t px-6 py-4 space-y-4 bg-muted/20">
+            <div className="border-t border-[oklch(0.72_0.08_272_/_0.12)] px-6 py-4 space-y-4 bg-muted/10">
               {refinements.map((msg, i) => (
                 <div key={i} className={`${msg.role === "user" ? "text-right" : ""}`}>
                   {msg.role === "user" ? (
@@ -264,7 +266,7 @@ export function SectionCard({
           )}
 
           {/* Refine */}
-          <div className="border-t px-6 py-3 space-y-2.5 bg-muted/10">
+          <div className="border-t border-[oklch(0.72_0.08_272_/_0.12)] px-6 py-3 space-y-2.5">
               <div className="flex gap-2">
                 <Textarea
                   value={refineInput}
@@ -297,6 +299,6 @@ export function SectionCard({
           </div>
         </div>
       )}
-    </Card>
+    </div>
   );
 }

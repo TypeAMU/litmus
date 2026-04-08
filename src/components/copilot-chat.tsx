@@ -81,7 +81,7 @@ export function CopilotChat() {
     <div className="w-full">
       {/* Conversation */}
       {hasMessages && (
-        <div className="mb-3 max-h-[35vh] overflow-y-auto rounded-xl bg-background/60 backdrop-blur-md border border-border/30">
+        <div className="mb-3 max-h-[35vh] overflow-y-auto rounded-xl bg-background/30 backdrop-blur-xl border border-border/15">
           <div className="p-4 space-y-4">
             {messages.map((msg, i) => (
               <div key={i}>
@@ -110,14 +110,14 @@ export function CopilotChat() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Ask a question..."
-          className="min-h-[44px] max-h-28 resize-none rounded-xl bg-background/60 backdrop-blur-md border-border/30 pr-12 text-sm placeholder:text-muted-foreground/50"
+          placeholder="Ask the copilot anything..."
+          className="min-h-[44px] max-h-28 resize-none rounded-xl bg-background/30 backdrop-blur-xl border-border/20 pr-12 py-3 text-sm placeholder:text-muted-foreground/40 focus:border-border/40 transition-colors leading-[18px]"
           rows={1}
         />
         <button
           onClick={sendMessage}
           disabled={!input.trim() || isLoading}
-          className="absolute right-2 bottom-2 h-7 w-7 flex items-center justify-center rounded-lg bg-primary text-primary-foreground disabled:opacity-20 disabled:bg-muted disabled:text-muted-foreground transition-opacity"
+          className="absolute right-2.5 bottom-2 h-7 w-7 flex items-center justify-center rounded-lg bg-foreground/90 text-background disabled:opacity-15 disabled:bg-muted disabled:text-muted-foreground transition-all hover:bg-foreground"
         >
           {isLoading ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />

@@ -129,75 +129,245 @@
   }
 }
 
-/* Animated gradient mesh background */
-.bg-mesh {
+/* ── Landing page background ── */
+.landing-bg {
   position: relative;
   overflow: hidden;
+  background: oklch(0.975 0.008 270);
 }
 
-.bg-mesh::before {
+.dark .landing-bg {
+  background: oklch(0.12 0.02 270);
+}
+
+.landing-bg::before,
+.landing-bg::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 80% 60% at 10% 20%, oklch(0.75 0.12 250 / 0.15), transparent 60%),
-    radial-gradient(ellipse 60% 80% at 85% 75%, oklch(0.70 0.10 290 / 0.12), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 50% 10%, oklch(0.80 0.08 220 / 0.10), transparent 50%),
-    radial-gradient(ellipse 50% 70% at 90% 20%, oklch(0.75 0.06 200 / 0.08), transparent 50%);
-  animation: mesh-drift 20s ease-in-out infinite alternate;
-  z-index: 0;
+  border-radius: 50%;
   pointer-events: none;
+  z-index: 0;
 }
 
-.bg-mesh > * {
+/* Top-left — rich violet */
+.landing-bg::before {
+  top: -25%;
+  left: -10%;
+  width: 65%;
+  height: 65%;
+  background: radial-gradient(circle, oklch(0.78 0.14 270 / 0.20), transparent 65%);
+  filter: blur(90px);
+  animation: glow-1 18s ease-in-out infinite alternate;
+}
+
+/* Bottom-right — deep plum */
+.landing-bg::after {
+  bottom: -20%;
+  right: -8%;
+  width: 55%;
+  height: 58%;
+  background: radial-gradient(circle, oklch(0.72 0.10 290 / 0.16), transparent 65%);
+  filter: blur(90px);
+  animation: glow-2 22s ease-in-out infinite alternate;
+}
+
+.landing-bg > * {
   position: relative;
   z-index: 1;
 }
 
-@keyframes mesh-drift {
-  0% {
-    background-position: 0% 0%, 100% 100%, 50% 0%, 80% 20%;
-    transform: scale(1);
-  }
-  50% {
-    background-position: 20% 30%, 80% 60%, 40% 20%, 70% 40%;
-    transform: scale(1.02);
-  }
-  100% {
-    background-position: 10% 10%, 90% 80%, 60% 10%, 85% 30%;
-    transform: scale(1);
-  }
+@keyframes glow-1 {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(5%, 8%) scale(1.05); }
+  100% { transform: translate(-3%, 4%) scale(0.98); }
 }
 
-/* Subtle dot grid pattern */
-.bg-dots {
-  background-image: radial-gradient(circle, oklch(0.50 0 0 / 0.07) 1px, transparent 1px);
-  background-size: 24px 24px;
+@keyframes glow-2 {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(-6%, -5%) scale(1.08); }
+  100% { transform: translate(3%, -3%) scale(0.95); }
 }
 
-/* Noise texture overlay */
-.bg-noise::after {
+.dark .landing-bg::before {
+  background: radial-gradient(circle, oklch(0.32 0.20 270 / 0.35), transparent 65%);
+}
+
+.dark .landing-bg::after {
+  background: radial-gradient(circle, oklch(0.28 0.16 290 / 0.28), transparent 65%);
+}
+
+/* ── Fine grid ── */
+.landing-grid {
+  background-image:
+    linear-gradient(oklch(0.60 0.06 270 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.60 0.06 270 / 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.dark .landing-grid {
+  background-image:
+    linear-gradient(oklch(0.55 0.08 270 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.55 0.08 270 / 0.05) 1px, transparent 1px);
+}
+
+/* ── Inner card texture — subtle noise + faint radial highlight ── */
+.card-textured {
+  background:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 70% 50% at 50% 0%, oklch(0.92 0.04 272 / 0.08), transparent 60%),
+    var(--background);
+  background-size: 200px 200px, 100% 100%, 100% 100%;
+  background-blend-mode: overlay, normal, normal;
+}
+
+.dark .card-textured {
+  background:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 70% 50% at 50% 0%, oklch(0.30 0.08 272 / 0.12), transparent 60%),
+    var(--background);
+  background-size: 200px 200px, 100% 100%, 100% 100%;
+  background-blend-mode: soft-light, normal, normal;
+}
+
+/* ── Title — solid with subtle purple tint ── */
+.text-hero {
+  color: oklch(0.18 0.03 270);
+}
+
+.dark .text-hero {
+  color: oklch(0.93 0.03 272);
+}
+
+/* ── Animated glow border (rotating beam) ── */
+.glow-border {
+  position: relative;
+  border-radius: 1.25rem;
+  padding: 2px;
+  overflow: hidden;
+  /* Faint static border visible between beam passes */
+  background: oklch(0.72 0.08 272 / 0.12);
+}
+
+.dark .glow-border {
+  background: oklch(0.40 0.12 272 / 0.18);
+}
+
+/* Large rotating element — only visible through the 4px padding gap */
+.glow-border::before {
   content: "";
   position: absolute;
-  inset: 0;
-  opacity: 0.025;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 256px 256px;
-  pointer-events: none;
+  inset: -100%;
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent 0%,
+    transparent 8%,
+    oklch(0.58 0.20 272 / 0.60) 14%,
+    oklch(0.68 0.14 278 / 0.40) 22%,
+    transparent 30%,
+    transparent 100%
+  );
+  animation: border-rotate 7s linear infinite;
   z-index: 0;
 }
 
-.dark .bg-mesh::before {
-  background:
-    radial-gradient(ellipse 80% 60% at 10% 20%, oklch(0.40 0.12 250 / 0.20), transparent 60%),
-    radial-gradient(ellipse 60% 80% at 85% 75%, oklch(0.35 0.10 290 / 0.18), transparent 60%),
-    radial-gradient(ellipse 70% 50% at 50% 10%, oklch(0.45 0.08 220 / 0.15), transparent 50%),
-    radial-gradient(ellipse 50% 70% at 90% 20%, oklch(0.40 0.06 200 / 0.12), transparent 50%);
+.dark .glow-border::before {
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent 0%,
+    transparent 8%,
+    oklch(0.50 0.26 272 / 0.80) 14%,
+    oklch(0.60 0.20 278 / 0.50) 22%,
+    transparent 30%,
+    transparent 100%
+  );
 }
 
-.dark .bg-dots {
-  background-image: radial-gradient(circle, oklch(0.80 0 0 / 0.06) 1px, transparent 1px);
+@keyframes border-rotate {
+  to { transform: rotate(360deg); }
+}
+
+/* Inner card sits on top, covering center — border only shows in the 4px gap */
+.glow-border > div {
+  position: relative;
+  z-index: 1;
+  border-radius: calc(1.25rem - 2px);
+}
+
+/* Soft outer halo — breathes gently */
+.glow-border-shadow {
+  animation: halo-breathe 6s ease-in-out infinite;
+}
+
+@keyframes halo-breathe {
+  0%, 100% {
+    box-shadow:
+      0 0 30px -8px oklch(0.60 0.12 272 / 0.06),
+      0 0 60px -16px oklch(0.65 0.10 270 / 0.04);
+  }
+  50% {
+    box-shadow:
+      0 0 45px -6px oklch(0.58 0.14 272 / 0.12),
+      0 0 80px -10px oklch(0.62 0.12 270 / 0.07);
+  }
+}
+
+.dark .glow-border-shadow {
+  animation: halo-breathe-dark 6s ease-in-out infinite;
+}
+
+@keyframes halo-breathe-dark {
+  0%, 100% {
+    box-shadow:
+      0 0 35px -8px oklch(0.45 0.18 272 / 0.10),
+      0 0 70px -16px oklch(0.42 0.14 270 / 0.06);
+  }
+  50% {
+    box-shadow:
+      0 0 50px -6px oklch(0.48 0.22 272 / 0.16),
+      0 0 90px -10px oklch(0.45 0.18 270 / 0.10);
+  }
+}
+
+/* ── Drop zone ── */
+.drop-border {
+  border: 1.5px dashed oklch(0.65 0.12 272 / 0.35);
+  transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+}
+
+.drop-border:hover {
+  border-color: oklch(0.55 0.18 272 / 0.50);
+  background: oklch(0.70 0.10 272 / 0.05);
+  box-shadow: inset 0 0 20px oklch(0.60 0.14 272 / 0.04);
+}
+
+.drop-border.drop-active {
+  border-style: solid;
+  border-color: oklch(0.50 0.22 272 / 0.60);
+  background: oklch(0.65 0.14 272 / 0.08);
+  box-shadow: inset 0 0 30px oklch(0.55 0.18 272 / 0.06);
+}
+
+.dark .drop-border {
+  border-color: oklch(0.45 0.16 272 / 0.35);
+}
+
+.dark .drop-border:hover {
+  border-color: oklch(0.50 0.20 272 / 0.55);
+  background: oklch(0.40 0.14 272 / 0.08);
+}
+
+.dark .drop-border.drop-active {
+  border-color: oklch(0.55 0.24 272 / 0.65);
+  background: oklch(0.40 0.16 272 / 0.10);
+}
+
+/* ── Section card ── */
+.section-card {
+  box-shadow: 0 1px 3px oklch(0.60 0.10 272 / 0.04);
+}
+
+.dark .section-card {
+  border-color: oklch(0.40 0.12 272 / 0.20) !important;
 }
 
 /* ── Section content styling ── */
