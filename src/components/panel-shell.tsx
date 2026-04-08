@@ -18,7 +18,7 @@ export function PanelShell({
   children,
 }: PanelShellProps) {
   return (
-    <div className="w-full max-w-[640px] mx-auto px-6 py-8">
+    <div className="w-full max-w-[960px] mx-auto px-6 py-8">
       {/* Top bar */}
       <div className="flex items-center justify-between mb-7">
         <div className="flex items-center gap-3">

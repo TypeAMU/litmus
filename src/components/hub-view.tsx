@@ -41,7 +41,7 @@ const TOOL_CARDS: { id: Panel; title: string; description: string; icon: React.R
 
 export function HubView({ onOpenPanel }: HubViewProps) {
   return (
-    <div className="w-full max-w-[620px] mx-auto px-6 py-12">
+    <div className="w-full max-w-[930px] mx-auto px-6 py-12">
       {/* Branding */}
       <div className="mb-8">
         <div className="flex items-baseline gap-[7px]">
