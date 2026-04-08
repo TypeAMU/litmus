@@ -14,6 +14,10 @@ import {
   RefreshCw,
 } from "lucide-react";
 
+function cleanMarkdown(text: string) {
+  return text.replace(/<br\s*\/?>/gi, "\n");
+}
+
 const markdownComponents = {
   table: ({ children, ...props }: React.ComponentProps<"table">) => (
     <div className="overflow-x-auto rounded-lg">
@@ -235,7 +239,7 @@ export function SectionCard({
           <div className="px-6 py-4">
             <div className="section-content prose prose-sm max-w-none dark:prose-invert">
               <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-                {content}
+                {cleanMarkdown(content)}
               </ReactMarkdown>
             </div>
           </div>
@@ -252,7 +256,7 @@ export function SectionCard({
                   ) : (
                     <div className="section-content prose prose-sm max-w-none dark:prose-invert">
                       <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-                        {msg.content}
+                        {cleanMarkdown(msg.content)}
                       </ReactMarkdown>
                       {isRefining && i === refinements.length - 1 && msg.role === "assistant" && (
                         <span className="inline-block w-2 h-4 bg-primary animate-pulse ml-0.5" />

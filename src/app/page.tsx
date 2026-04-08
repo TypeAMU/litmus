@@ -11,7 +11,14 @@ import {
   Loader2,
   FileUp,
   ArrowLeft,
+  Download,
 } from "lucide-react";
+
+const DEMO_PRDS = [
+  { label: "Banking App", file: "/demos/banking-prd.pdf", desc: "Round-Up Savings" },
+  { label: "Fitness System", file: "/demos/fitness-prd.pdf", desc: "Adaptive Difficulty" },
+  { label: "Music App", file: "/demos/music-prd.pdf", desc: "Party Mode" },
+];
 
 interface UploadedFile {
   id: string;
@@ -290,6 +297,31 @@ export default function Home() {
                           </p>
                         </>
                       )}
+                    </div>
+                  </div>
+
+                  {/* Demo PRDs */}
+                  <div className="w-full mt-6">
+                    <p className="text-[10px] font-medium tracking-[0.2em] uppercase text-muted-foreground/40 text-center mb-3">
+                      No PRD? Try a demo
+                    </p>
+                    <div className="grid grid-cols-3 gap-2.5">
+                      {DEMO_PRDS.map((prd) => (
+                        <a
+                          key={prd.file}
+                          href={prd.file}
+                          download
+                          className="group flex flex-col items-center gap-1.5 px-3 py-3 rounded-lg border border-[oklch(0.72_0.08_272_/_0.12)] hover:border-[oklch(0.60_0.14_272_/_0.30)] hover:bg-[oklch(0.70_0.08_272_/_0.03)] transition-all"
+                        >
+                          <Download className="h-3.5 w-3.5 text-muted-foreground/30 group-hover:text-[oklch(0.50_0.16_272)] transition-colors" />
+                          <span className="text-xs font-medium text-muted-foreground/70 group-hover:text-foreground/80 transition-colors">
+                            {prd.label}
+                          </span>
+                          <span className="text-[10px] text-muted-foreground/40">
+                            {prd.desc}
+                          </span>
+                        </a>
+                      ))}
                     </div>
                   </div>
                 </div>
