@@ -1,35 +1,29 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { retrieveContext, getLatestDocumentId } from "@/lib/documents";
 import { getSection } from "@/lib/sections";
-import { API_TEST_SYSTEM_PROMPT } from "@/lib/api-testing";
 
 const client = new Anthropic();
 
 export async function POST(request: Request) {
-  const { messages, sectionId, documentId, mode, requestSpec } = await request.json();
+  const { messages, sectionId, documentId } = await request.json();
 
   if (!messages || !Array.isArray(messages)) {
     return Response.json({ error: "Messages required" }, { status: 400 });
   }
 
-  // API testing mode — generate test cases from request spec
-  const isApiTesting = mode === "api-testing";
   // Copilot assistant mode — no document required
   const isCopilot = sectionId === "__copilot__";
 
   let systemPrompt: string;
 
-  if (isApiTesting) {
-    const spec = requestSpec || {};
-    systemPrompt = `${API_TEST_SYSTEM_PROMPT}\n\nRequest specification:\nMethod: ${spec.method || "GET"}\nURL: ${spec.url || ""}\nHeaders: ${spec.headers || "none"}\nBody: ${spec.body || "none"}`;
-  } else if (isCopilot) {
+  if (isCopilot) {
     systemPrompt = `You are a senior QA architect embedded in "Litmus." You speak like a smart, approachable colleague — clear, confident, and warm without being cheesy.
 
 Context you know (use only when relevant, never dump it unprompted):
-- Litmus is an AI-powered QA engineering tool with three panels: PRD Analysis, Log Analysis, and API Testing.
+- Litmus is an AI-powered QA engineering tool with three panels: PRD Analysis, Log Analysis, and Test Automation.
 - PRD Analysis takes a requirements doc and generates a full QA package: feature overview, entry/exit criteria, test strategy, test cases, risk assessment, traceability matrix.
 - Log Analysis identifies error patterns, root causes, anomalies, and suggested fixes.
-- API Testing generates and runs test cases against live APIs.
+- Test Automation runs AI-powered browser tests against a mock SaaS app, executing test plans visually in real-time.
 - Outputs follow IEEE 829, ISTQB, and ISO 25010 standards behind the scenes.
 
 Voice & tone:
