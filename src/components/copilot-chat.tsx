@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Textarea } from "@/components/ui/textarea";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { ArrowUp, Loader2, X } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 
 interface Message {
   role: "user" | "assistant";
@@ -15,16 +14,13 @@ export function CopilotChat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [showMessages, setShowMessages] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
-
-  useEffect(() => {
-    if (messages.length > 0) setShowMessages(true);
-  }, [messages.length]);
 
   async function sendMessage() {
     const content = input.trim();
@@ -35,6 +31,7 @@ export function CopilotChat() {
     setMessages(allMessages);
     setInput("");
     setIsLoading(true);
+    setExpanded(true);
 
     try {
       const res = await fetch("/api/chat", {
@@ -80,59 +77,42 @@ export function CopilotChat() {
     }
   }
 
-  const hasMessages = messages.length > 0;
-
   return (
-    <div className="w-full relative">
-      {/* Input */}
-      <div className="relative">
-        <Textarea
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Ask Litmus anything..."
-          className="min-h-[40px] max-h-28 resize-none rounded-xl bg-background/40 backdrop-blur-xl border-border/15 pr-12 py-2.5 text-sm placeholder:text-muted-foreground/30 focus:border-border/30 transition-colors leading-[18px]"
-          rows={1}
-        />
-        <button
-          onClick={sendMessage}
-          disabled={!input.trim() || isLoading}
-          className="absolute right-2.5 bottom-1.5 h-7 w-7 flex items-center justify-center rounded-lg bg-foreground/80 text-background disabled:opacity-15 disabled:bg-muted disabled:text-muted-foreground transition-all hover:bg-foreground"
-        >
-          {isLoading ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <ArrowUp className="h-3.5 w-3.5" />
-          )}
-        </button>
-      </div>
-
-      {/* Conversation dropdown */}
-      {hasMessages && showMessages && (
-        <div className="absolute left-0 right-0 top-full mt-2 max-h-[50vh] overflow-y-auto rounded-xl bg-card/95 backdrop-blur-2xl border border-border shadow-2xl shadow-black/30 z-50">
-          <div className="flex items-center justify-between px-4 pt-3 pb-2 border-b border-border/50">
-            <span className="text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">
+    <div>
+      {/* Expanded conversation */}
+      {expanded && messages.length > 0 && (
+        <>
+          {/* Header with close */}
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#12122a]">
+            <span className="text-[11px] font-medium text-[#48485e] uppercase tracking-wider">
               Conversation
             </span>
             <button
-              onClick={() => setShowMessages(false)}
-              className="h-5 w-5 flex items-center justify-center rounded text-muted-foreground/40 hover:text-foreground/60 transition-colors"
+              onClick={() => setExpanded(false)}
+              className="text-[10px] text-[#33334a] px-2 py-1 border border-[#1a1a2e] rounded-[5px] hover:text-[#d0d0e0] transition-colors flex items-center gap-1"
             >
-              <X className="h-3 w-3" />
+              <X className="h-3 w-3" /> Close
             </button>
           </div>
-          <div className="p-4 space-y-4">
+
+          {/* Messages */}
+          <div className="space-y-3.5 mb-4 max-h-[60vh] overflow-y-auto">
             {messages.map((msg, i) => (
-              <div key={i}>
+              <div
+                key={i}
+                className={msg.role === "user" ? "flex justify-end" : "flex justify-start"}
+              >
                 {msg.role === "user" ? (
-                  <p className="text-sm font-medium">{msg.content}</p>
+                  <div className="bg-[#14142e] border border-[#22224a] rounded-[10px_10px_4px_10px] px-3.5 py-2.5 max-w-[80%] text-[12px] text-[#c8c8dc] leading-relaxed">
+                    {msg.content}
+                  </div>
                 ) : (
-                  <div className="text-sm text-muted-foreground [&_p]:my-1 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0">
+                  <div className="bg-[#0e0e1a] border border-[#1a1a2e] rounded-[10px_10px_10px_4px] px-3.5 py-2.5 max-w-[85%] text-[12px] text-[#9a9ab0] leading-relaxed [&_p]:my-1 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0">
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
                       {msg.content}
                     </ReactMarkdown>
                     {isLoading && i === messages.length - 1 && (
-                      <span className="inline-block w-1.5 h-3.5 bg-muted-foreground/30 animate-pulse ml-0.5" />
+                      <span className="inline-block w-1.5 h-3.5 bg-[#b8960c] animate-pulse ml-0.5 opacity-50" />
                     )}
                   </div>
                 )}
@@ -140,8 +120,33 @@ export function CopilotChat() {
             ))}
             <div ref={messagesEndRef} />
           </div>
-        </div>
+        </>
       )}
+
+      {/* Input bar */}
+      <div className="flex items-center gap-2.5 bg-[#08080f] border border-[#1a1a2e] rounded-lg px-3.5 py-2.5">
+        <input
+          ref={inputRef}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Ask about your PRDs, logs, APIs..."
+          className="flex-1 bg-transparent text-[12px] text-[#d0d0e0] placeholder:text-[#33334a] outline-none"
+        />
+        <button
+          onClick={sendMessage}
+          disabled={!input.trim() || isLoading}
+          className="w-7 h-7 flex items-center justify-center rounded-md bg-gradient-to-br from-[#b8960c] to-[#9a7d0a] text-[#08080f] font-bold text-[12px] disabled:opacity-20 transition-opacity"
+        >
+          {isLoading ? (
+            <Loader2 className="h-3 w-3 animate-spin" />
+          ) : (
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+              <path d="M5 8V2M2 5l3-3 3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
+        </button>
+      </div>
     </div>
   );
 }
