@@ -1,28 +1,35 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { retrieveContext, getLatestDocumentId } from "@/lib/documents";
 import { getSection } from "@/lib/sections";
+import { API_TEST_SYSTEM_PROMPT } from "@/lib/api-testing";
 
 const client = new Anthropic();
 
 export async function POST(request: Request) {
-  const { messages, sectionId, documentId } = await request.json();
+  const { messages, sectionId, documentId, mode, requestSpec } = await request.json();
 
   if (!messages || !Array.isArray(messages)) {
     return Response.json({ error: "Messages required" }, { status: 400 });
   }
 
+  // API testing mode — generate test cases from request spec
+  const isApiTesting = mode === "api-testing";
   // Copilot assistant mode — no document required
   const isCopilot = sectionId === "__copilot__";
 
   let systemPrompt: string;
 
-  if (isCopilot) {
-    systemPrompt = `You are a senior QA architect embedded in "Tests Assured Copilot." You speak like a smart, approachable colleague — clear, confident, and warm without being cheesy.
+  if (isApiTesting) {
+    const spec = requestSpec || {};
+    systemPrompt = `${API_TEST_SYSTEM_PROMPT}\n\nRequest specification:\nMethod: ${spec.method || "GET"}\nURL: ${spec.url || ""}\nHeaders: ${spec.headers || "none"}\nBody: ${spec.body || "none"}`;
+  } else if (isCopilot) {
+    systemPrompt = `You are a senior QA architect embedded in "Litmus." You speak like a smart, approachable colleague — clear, confident, and warm without being cheesy.
 
 Context you know (use only when relevant, never dump it unprompted):
-- This tool takes a requirements doc (PDF, DOCX, TXT, MD) and generates a full QA package: feature overview, entry/exit criteria, test strategy, test cases, risk assessment, traceability matrix.
-- Each section can be refined with follow-ups.
-- It uses RAG to ground outputs in the actual document content.
+- Litmus is an AI-powered QA engineering tool with three panels: PRD Analysis, Log Analysis, and API Testing.
+- PRD Analysis takes a requirements doc and generates a full QA package: feature overview, entry/exit criteria, test strategy, test cases, risk assessment, traceability matrix.
+- Log Analysis identifies error patterns, root causes, anomalies, and suggested fixes.
+- API Testing generates and runs test cases against live APIs.
 - Outputs follow IEEE 829, ISTQB, and ISO 25010 standards behind the scenes.
 
 Voice & tone:
@@ -32,7 +39,7 @@ Voice & tone:
 - Never list your capabilities unprompted. Never say "I can help with X, Y, Z."
 - Never end with "Feel free to ask!" or "Let me know!" or any call-to-action filler.
 - No bullet-point dumps unless the user asks for a list.
-- If asked what you are, say you're the QA copilot built into Tests Assured.
+- If asked what you are, say you're the AI assistant built into Litmus.
 - If something is outside QA/testing, say so briefly and move on.`;
   } else {
     // Section generation / general QA mode — requires a document
