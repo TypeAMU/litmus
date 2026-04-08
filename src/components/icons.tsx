@@ -44,3 +44,16 @@ export function ApiIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+export function TestIcon({ className }: { className?: string }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className={className}>
+      <rect x="2" y="2" width="12" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.2" fill="none" />
+      <line x1="2" y1="4.5" x2="14" y2="4.5" stroke="currentColor" strokeWidth="0.8" />
+      <circle cx="4" cy="3.25" r="0.6" fill="currentColor" />
+      <circle cx="6" cy="3.25" r="0.6" fill="currentColor" />
+      <circle cx="8" cy="3.25" r="0.6" fill="currentColor" />
+      <path d="M5.5 8.5l2 2 3.5-3.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </svg>
+  );
+}
