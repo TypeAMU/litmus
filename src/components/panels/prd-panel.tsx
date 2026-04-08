@@ -2,7 +2,6 @@
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { SectionCard } from "@/components/section-card";
 import {
   FileText,
@@ -234,45 +233,48 @@ export function PrdPanel() {
   const totalCount = sections.length;
 
   return (
-    <div className="h-full flex flex-col">
+    <div className="flex flex-col gap-3">
       {/* Upload view */}
       {!hasFile && (
-        <div className="flex flex-col p-4 gap-3">
+        <div className="flex flex-col gap-3">
           <div
-            className={`rounded-lg cursor-pointer transition-all duration-300 drop-border ${
-              dragOver ? "drop-active" : ""
-            }`}
-            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-            onDragLeave={() => setDragOver(false)}
-            onDrop={handleDrop}
-            onClick={() => fileInputRef.current?.click()}
+            className="litmus-card p-6"
+            style={{ "--card-accent": "#a78bfa" } as React.CSSProperties}
           >
-            <div className="px-4 py-6 flex flex-col items-center gap-2">
-              {isUploading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground/50" />
-                  <p className="text-xs text-muted-foreground/60">Parsing...</p>
-                </>
-              ) : (
-                <>
-                  <FileUp className="h-4 w-4 text-muted-foreground/30" />
-                  <p className="text-xs font-medium text-muted-foreground/60">
-                    Drop PRD here or click to browse
-                  </p>
-                  <p className="text-[11px] text-muted-foreground/40">PDF, DOCX, TXT, MD</p>
-                </>
-              )}
+            <div
+              className={`drop-border cursor-pointer ${dragOver ? "drop-active" : ""}`}
+              onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={handleDrop}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <div className="px-4 py-8 flex flex-col items-center gap-2">
+                {isUploading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin text-[#48485e]" />
+                    <p className="text-xs text-[#48485e]">Parsing...</p>
+                  </>
+                ) : (
+                  <>
+                    <FileUp className="h-4 w-4 text-[#33334a]" />
+                    <p className="text-[13px] text-[#5a5a6e]">
+                      Drop PRD here or click to upload
+                    </p>
+                    <p className="text-[10px] text-[#33334a]">PDF, DOCX, TXT, Markdown</p>
+                  </>
+                )}
+              </div>
             </div>
           </div>
 
           <div className="flex items-center justify-center gap-2">
-            <span className="text-[11px] text-muted-foreground/40">Demo:</span>
+            <span className="text-[11px] text-[#33334a]">Demo:</span>
             {DEMO_PRDS.map((prd) => (
               <a
                 key={prd.file}
                 href={prd.file}
                 download
-                className="inline-flex items-center gap-1 text-[11px] text-muted-foreground/50 hover:text-foreground/70 transition-colors"
+                className="inline-flex items-center gap-1 text-[11px] text-[#42425a] hover:text-[#d0d0e0] transition-colors"
               >
                 <Download className="h-2.5 w-2.5" />
                 {prd.label}
@@ -284,52 +286,50 @@ export function PrdPanel() {
 
       {/* Analysis results */}
       {hasFile && (
-        <ScrollArea className="flex-1">
-          <div className="p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <Badge
-                variant="secondary"
-                className="flex items-center gap-1.5 px-2 py-0.5 bg-background/60 border border-border/20"
-              >
-                <FileText className="h-2.5 w-2.5 text-muted-foreground/60" />
-                <span className="max-w-28 truncate text-[11px] font-normal">{file.name}</span>
-              </Badge>
-              {totalCount > 0 && (
-                <span className="text-[11px] tabular-nums text-muted-foreground/50">
-                  {completedCount}/{totalCount}
-                </span>
-              )}
-            </div>
-
-            {totalCount > 0 && completedCount < totalCount && (
-              <div className="w-full bg-muted/40 rounded-full h-1 overflow-hidden">
-                <div
-                  className="h-1 rounded-full transition-all duration-500"
-                  style={{
-                    width: `${(completedCount / totalCount) * 100}%`,
-                    background: "linear-gradient(90deg, oklch(0.58 0.16 285), oklch(0.65 0.12 275))",
-                  }}
-                />
-              </div>
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <Badge
+              variant="secondary"
+              className="flex items-center gap-1.5 px-2 py-0.5 bg-[#12122a] border border-[#1a1a2e]"
+            >
+              <FileText className="h-2.5 w-2.5 text-[#48485e]" />
+              <span className="max-w-28 truncate text-[11px] font-normal">{file.name}</span>
+            </Badge>
+            {totalCount > 0 && (
+              <span className="text-[11px] tabular-nums text-[#48485e]">
+                {completedCount}/{totalCount}
+              </span>
             )}
-
-            <div className="space-y-2">
-              {sections.map((section) => (
-                <SectionCard
-                  key={section.id}
-                  id={section.id}
-                  title={section.title}
-                  description={section.description}
-                  status={section.status}
-                  content={section.content}
-                  deeperPrompts={section.deeperPrompts}
-                  documentId={file.id}
-                  onRegenerate={() => generateSection(section.id)}
-                />
-              ))}
-            </div>
           </div>
-        </ScrollArea>
+
+          {totalCount > 0 && completedCount < totalCount && (
+            <div className="w-full bg-[#12122a] rounded-full h-1 overflow-hidden">
+              <div
+                className="h-1 rounded-full transition-all duration-500"
+                style={{
+                  width: `${(completedCount / totalCount) * 100}%`,
+                  background: "linear-gradient(90deg, #a78bfa, #8b6ff0)",
+                }}
+              />
+            </div>
+          )}
+
+          <div className="space-y-2">
+            {sections.map((section) => (
+              <SectionCard
+                key={section.id}
+                id={section.id}
+                title={section.title}
+                description={section.description}
+                status={section.status}
+                content={section.content}
+                deeperPrompts={section.deeperPrompts}
+                documentId={file.id}
+                onRegenerate={() => generateSection(section.id)}
+              />
+            ))}
+          </div>
+        </div>
       )}
 
       <input
