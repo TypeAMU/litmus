@@ -52,7 +52,7 @@ function useExecutionEngine(iframeRef: React.RefObject<HTMLIFrameElement | null>
           resolve(result);
         });
 
-        iframeRef.current?.contentWindow?.postMessage(message, "*");
+        iframeRef.current?.contentWindow?.postMessage(message, window.location.origin);
       });
     },
     [iframeRef]
@@ -243,7 +243,7 @@ function GroupRow({
                 background: "rgba(239, 68, 68, 0.04)",
               }}
             >
-              Bug: {group.bugDetail}
+              <strong>BUG:</strong> {group.bugDetail}
             </div>
           )}
         </div>
@@ -274,10 +274,11 @@ export function TestPanel() {
       return;
     }
     const failedIdx = plan.groups.findIndex((g) => g.status === "failed");
-    if (failedIdx !== -1 && expandedGroup === null) {
+    if (failedIdx !== -1) {
       setExpandedGroup(failedIdx);
     }
-  }, [plan, expandedGroup]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plan]);
 
   const updateStep = useCallback(
     (groupIdx: number, stepIdx: number, updates: Partial<TestStep>) => {
@@ -435,17 +436,18 @@ export function TestPanel() {
                 duration,
               });
               groupFailed = true;
-              bugDetail = result.detail;
+              bugDetail = result.detail ?? "Assertion failed";
             }
           } catch (err) {
             const duration = Date.now() - stepStart;
+            const errMsg = err instanceof Error ? err.message : "Unknown error";
             updateStep(gi, si, {
               status: "failed",
-              detail: err instanceof Error ? err.message : "Unknown error",
+              detail: errMsg,
               duration,
             });
             groupFailed = true;
-            bugDetail = err instanceof Error ? err.message : "Unknown error";
+            bugDetail = errMsg;
           }
 
           // 300ms delay between steps
@@ -529,8 +531,9 @@ export function TestPanel() {
           <button
             onClick={handleSubmit}
             disabled={!input.trim() || isGenerating || isRunning}
+            aria-label="Run tests"
             className="shrink-0 w-8 h-8 rounded-md flex items-center justify-center transition-colors disabled:opacity-30"
-            style={{ background: "#34d399" }}
+            style={{ background: "linear-gradient(135deg, #34d399, #2ab383)" }}
           >
             {isGenerating ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin text-[#07070c]" />
@@ -550,6 +553,28 @@ export function TestPanel() {
           {/* Plan description */}
           <p className="text-[10px] text-[#48485e] mb-2 font-mono">{plan.plan}</p>
 
+          {/* Progress bar (multiple groups only) */}
+          {plan.groups.length > 1 && (
+            <div className="flex gap-0.5 mb-2">
+              {plan.groups.map((g, i) => (
+                <div
+                  key={i}
+                  className="h-1 flex-1 rounded-full transition-colors duration-300"
+                  style={{
+                    background:
+                      g.status === "passed"
+                        ? STATUS_COLORS.passed
+                        : g.status === "failed"
+                          ? STATUS_COLORS.failed
+                          : g.status === "running"
+                            ? STATUS_COLORS.running
+                            : "#1a1a2e",
+                  }}
+                />
+              ))}
+            </div>
+          )}
+
           {/* Groups */}
           <div className="space-y-1.5">
             {plan.groups.map((group, i) => (
@@ -565,8 +590,8 @@ export function TestPanel() {
             ))}
           </div>
 
-          {/* Summary bar */}
-          {allDone && (
+          {/* Summary bar — live during execution */}
+          {(passedGroups > 0 || failedGroups > 0) && (
             <div className="flex items-center justify-between mt-3 pt-2 border-t border-[#1a1a2e]">
               <div className="flex items-center gap-3 text-[10px] font-mono tabular-nums">
                 <span style={{ color: STATUS_COLORS.passed }}>
