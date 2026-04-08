@@ -78,12 +78,12 @@ function GeneratingProgress({ content }: { content: string }) {
           {Math.round(displayProgress)}%
         </span>
       </div>
-      <div className="w-full bg-muted/40 rounded-full h-1.5 overflow-hidden">
+      <div className="w-full bg-[#12122a] rounded-full h-1.5 overflow-hidden">
         <div
           className="h-full rounded-full transition-all duration-500 ease-out"
           style={{
             width: `${displayProgress}%`,
-            background: "linear-gradient(90deg, oklch(0.58 0.16 285), oklch(0.65 0.12 278))",
+            background: "linear-gradient(90deg, #a78bfa, #8b6ff0)",
           }}
         />
       </div>
@@ -187,11 +187,11 @@ export function SectionCard({
   }
 
   return (
-    <div className="section-card card-textured overflow-hidden rounded-xl border border-[oklch(0.72_0.08_285_/_0.15)]">
+    <div className="litmus-card overflow-hidden" style={{ "--card-accent": "#a78bfa" } as React.CSSProperties}>
       {/* Header — always visible, clickable */}
       <button
         onClick={() => status === "complete" && setExpanded(!expanded)}
-        className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-muted/30 transition-colors"
+        className="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-[#ffffff06] transition-colors"
       >
         <div className="flex items-center gap-3 min-w-0">
           <div>
@@ -201,13 +201,13 @@ export function SectionCard({
                 <Badge variant="secondary" className="text-[11px]">Pending</Badge>
               )}
               {status === "generating" && (
-                <Badge className="text-[11px] bg-[oklch(0.60_0.16_285_/_0.10)] text-[oklch(0.50_0.18_285)] border-[oklch(0.70_0.12_285_/_0.25)]">
+                <Badge className="text-[11px] bg-[#a78bfa10] text-[#a78bfa] border-[#a78bfa30]">
                   <Loader2 className="h-2.5 w-2.5 animate-spin mr-1" />
                   Generating
                 </Badge>
               )}
               {status === "complete" && (
-                <Badge className="text-[11px] bg-[oklch(0.65_0.12_285_/_0.08)] text-[oklch(0.50_0.14_285)] border-[oklch(0.70_0.10_285_/_0.20)]">
+                <Badge className="text-[11px] bg-[#a78bfa08] text-[#a78bfa90] border-[#a78bfa20]">
                   Complete
                 </Badge>
               )}
@@ -227,14 +227,14 @@ export function SectionCard({
 
       {/* Progress bar during generation */}
       {status === "generating" && (
-        <div className="border-t border-[oklch(0.72_0.08_285_/_0.12)]">
+        <div className="border-t border-[#12122a]">
           <GeneratingProgress content={content} />
         </div>
       )}
 
       {/* Expanded content — only shown when complete */}
       {expanded && status === "complete" && (
-        <div className={`border-t border-[oklch(0.72_0.08_285_/_0.12)] ${justCompleted ? "animate-in fade-in-0 slide-in-from-top-2 duration-500" : ""}`}>
+        <div className={`border-t border-[#12122a] ${justCompleted ? "animate-in fade-in-0 slide-in-from-top-2 duration-500" : ""}`}>
           {/* Main content */}
           <div className="px-6 py-4">
             <div className="section-content prose prose-sm max-w-none dark:prose-invert">
@@ -246,11 +246,11 @@ export function SectionCard({
 
           {/* Refinements thread */}
           {refinements.length > 0 && (
-            <div className="border-t border-[oklch(0.72_0.08_285_/_0.12)] px-6 py-4 space-y-4 bg-muted/10">
+            <div className="border-t border-[#12122a] px-6 py-4 space-y-4 bg-[#12122a]">
               {refinements.map((msg, i) => (
                 <div key={i} className={`${msg.role === "user" ? "text-right" : ""}`}>
                   {msg.role === "user" ? (
-                    <div className="inline-block bg-primary text-primary-foreground px-3 py-2 rounded-lg text-sm max-w-[80%] text-left">
+                    <div className="inline-block bg-[#a78bfa] text-[#07070c] px-3 py-2 rounded-lg text-sm max-w-[80%] text-left">
                       {msg.content}
                     </div>
                   ) : (
@@ -259,7 +259,7 @@ export function SectionCard({
                         {cleanMarkdown(msg.content)}
                       </ReactMarkdown>
                       {isRefining && i === refinements.length - 1 && msg.role === "assistant" && (
-                        <span className="inline-block w-2 h-4 bg-primary animate-pulse ml-0.5" />
+                        <span className="inline-block w-2 h-4 bg-[#a78bfa] animate-pulse ml-0.5" />
                       )}
                     </div>
                   )}
@@ -270,7 +270,7 @@ export function SectionCard({
           )}
 
           {/* Refine */}
-          <div className="border-t border-[oklch(0.72_0.08_285_/_0.12)] px-6 py-3 space-y-2.5">
+          <div className="border-t border-[#12122a] px-6 py-3 space-y-2.5">
               <div className="flex gap-2">
                 <Textarea
                   value={refineInput}
