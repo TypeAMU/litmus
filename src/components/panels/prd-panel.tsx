@@ -11,9 +11,21 @@ import {
 } from "lucide-react";
 
 const DEMO_PRDS = [
-  { label: "Banking", file: "/demos/banking-prd.pdf" },
-  { label: "Fitness", file: "/demos/fitness-prd.pdf" },
-  { label: "Music", file: "/demos/music-prd.pdf" },
+  {
+    label: "Banking App",
+    file: "/demos/banking-prd.pdf",
+    description: "Mobile banking with transfers, bill pay, and biometric auth",
+  },
+  {
+    label: "Fitness Tracker",
+    file: "/demos/fitness-prd.pdf",
+    description: "Workout logging, progress tracking, and social features",
+  },
+  {
+    label: "Music Streaming",
+    file: "/demos/music-prd.pdf",
+    description: "Playback, playlists, offline mode, and recommendations",
+  },
 ];
 
 interface UploadedFile {
@@ -267,19 +279,43 @@ export function PrdPanel() {
             </div>
           </div>
 
-          <div className="flex items-center justify-center gap-2">
-            <span className="text-[11px] text-[#33334a]">Demo:</span>
-            {DEMO_PRDS.map((prd) => (
-              <a
-                key={prd.file}
-                href={prd.file}
-                download
-                className="inline-flex items-center gap-1 text-[11px] text-[#42425a] hover:text-[#d0d0e0] transition-colors"
-              >
-                <Download className="h-2.5 w-2.5" />
-                {prd.label}
-              </a>
-            ))}
+          {/* Demo PRDs */}
+          <div>
+            <p className="text-[11px] text-[#33334a] mb-2">Or try a sample PRD:</p>
+            <div className="space-y-2">
+              {DEMO_PRDS.map((prd) => (
+                <div
+                  key={prd.file}
+                  className="flex items-center justify-between px-3.5 py-2.5 rounded-lg border border-[#1a1a2e] bg-[#0b0b16] hover:border-[#28244a] transition-colors"
+                >
+                  <div className="min-w-0">
+                    <p className="text-[12px] font-medium text-[#d0d0e0]">{prd.label}</p>
+                    <p className="text-[10px] text-[#42425a] mt-0.5">{prd.description}</p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0 ml-3">
+                    <button
+                      onClick={async () => {
+                        const res = await fetch(prd.file);
+                        const blob = await res.blob();
+                        const file = new File([blob], prd.file.split("/").pop() || "demo.pdf", { type: blob.type });
+                        uploadFile(file);
+                      }}
+                      className="text-[11px] px-2.5 py-1 rounded-md bg-[#a78bfa] text-[#07070c] font-medium hover:bg-[#9678e6] transition-colors"
+                    >
+                      Try it
+                    </button>
+                    <a
+                      href={prd.file}
+                      download
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-[#42425a] hover:text-[#d0d0e0] transition-colors"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}
