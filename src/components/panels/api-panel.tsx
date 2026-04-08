@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Play,
   Loader2,
@@ -169,16 +168,19 @@ export function ApiPanel() {
   const hasTests = testCases.length > 0;
 
   return (
-    <div className="h-full flex flex-col">
+    <div className="flex flex-col gap-3">
       {/* Request builder */}
-      <div className="shrink-0 p-4 space-y-3">
+      <div
+        className="litmus-card p-5 space-y-3"
+        style={{ "--card-accent": "#34d399" } as React.CSSProperties}
+      >
         {/* Presets */}
         <div className="flex flex-wrap gap-1.5">
           {API_PRESETS.map((preset) => (
             <button
               key={preset.id}
               onClick={() => applyPreset(preset.id)}
-              className="text-[11px] px-2 py-1 rounded border border-[oklch(0.72_0.08_285_/_0.12)] hover:border-[oklch(0.60_0.14_285_/_0.30)] hover:bg-[oklch(0.70_0.08_285_/_0.03)] transition-all text-muted-foreground/60 hover:text-foreground/80"
+              className="text-[11px] px-2 py-1 rounded border border-[#1a1a2e] hover:border-[#34d39950] hover:bg-[#34d39908] transition-all text-[#42425a] hover:text-[#d0d0e0]"
             >
               {preset.label}
             </button>
@@ -193,7 +195,7 @@ export function ApiPanel() {
               setMethod(e.target.value);
               if (!["POST", "PUT", "PATCH"].includes(e.target.value)) setShowBody(false);
             }}
-            className="h-8 w-24 rounded-md border border-input bg-background px-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ring/50"
+            className="h-8 w-24 rounded-md border border-[#1a1a2e] bg-[#08080f] px-2 text-xs font-medium text-[#d0d0e0] focus:outline-none focus:ring-2 focus:ring-[#34d39950]"
           >
             {METHODS.map((m) => (
               <option key={m} value={m}>{m}</option>
@@ -203,7 +205,7 @@ export function ApiPanel() {
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://api.example.com/endpoint"
-            className="flex-1 text-xs font-mono h-8"
+            className="flex-1 text-xs font-mono h-8 bg-[#08080f] border-[#1a1a2e]"
           />
         </div>
 
@@ -211,7 +213,7 @@ export function ApiPanel() {
         <div className="flex gap-3">
           <button
             onClick={() => setShowHeaders(!showHeaders)}
-            className="flex items-center gap-1 text-[11px] text-muted-foreground/50 hover:text-foreground/70 transition-colors"
+            className="flex items-center gap-1 text-[11px] text-[#42425a] hover:text-[#d0d0e0] transition-colors"
           >
             {showHeaders ? <ChevronUp className="h-2.5 w-2.5" /> : <ChevronDown className="h-2.5 w-2.5" />}
             Headers
@@ -219,7 +221,7 @@ export function ApiPanel() {
           {hasBody && (
             <button
               onClick={() => setShowBody(!showBody)}
-              className="flex items-center gap-1 text-[11px] text-muted-foreground/50 hover:text-foreground/70 transition-colors"
+              className="flex items-center gap-1 text-[11px] text-[#42425a] hover:text-[#d0d0e0] transition-colors"
             >
               {showBody ? <ChevronUp className="h-2.5 w-2.5" /> : <ChevronDown className="h-2.5 w-2.5" />}
               Body
@@ -231,7 +233,7 @@ export function ApiPanel() {
             value={headers}
             onChange={(e) => setHeaders(e.target.value)}
             placeholder="Content-Type: application/json"
-            className="min-h-[48px] max-h-20 resize-y text-[11px] font-mono"
+            className="min-h-[48px] max-h-20 resize-y text-[11px] font-mono bg-[#08080f] border-[#1a1a2e]"
             rows={2}
           />
         )}
@@ -240,7 +242,7 @@ export function ApiPanel() {
             value={body}
             onChange={(e) => setBody(e.target.value)}
             placeholder='{"key": "value"}'
-            className="min-h-[60px] max-h-28 resize-y text-[11px] font-mono"
+            className="min-h-[60px] max-h-28 resize-y text-[11px] font-mono bg-[#08080f] border-[#1a1a2e]"
             rows={3}
           />
         )}
@@ -249,7 +251,7 @@ export function ApiPanel() {
           onClick={generateTests}
           disabled={!url.trim() || isGenerating}
           size="sm"
-          className="text-[11px] h-7 px-3 w-full"
+          className="text-[11px] h-7 px-3 w-full bg-[#34d399] text-[#07070c] hover:bg-[#2ab383]"
         >
           {isGenerating ? (
             <Loader2 className="h-3 w-3 animate-spin mr-1" />
@@ -262,144 +264,143 @@ export function ApiPanel() {
 
       {/* Test case results */}
       {hasTests && (
-        <ScrollArea className="flex-1 border-t border-[oklch(0.72_0.08_285_/_0.10)]">
-          <div className="p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] tabular-nums text-muted-foreground/50">
-                {totalRan > 0
-                  ? `${passCount} pass, ${failCount} fail, ${testCases.length - totalRan} pending`
-                  : `${testCases.length} tests generated`
-                }
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={runAll}
-                disabled={runAllActive || !!executingId}
-                className="text-[11px] h-6 px-2"
-              >
-                {runAllActive ? (
-                  <Loader2 className="h-2.5 w-2.5 animate-spin mr-1" />
-                ) : (
-                  <Play className="h-2.5 w-2.5 mr-1" />
-                )}
-                Run All
-              </Button>
-            </div>
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] tabular-nums text-[#48485e]">
+              {totalRan > 0
+                ? `${passCount} pass, ${failCount} fail, ${testCases.length - totalRan} pending`
+                : `${testCases.length} tests generated`
+              }
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={runAll}
+              disabled={runAllActive || !!executingId}
+              className="text-[11px] h-6 px-2 border-[#1a1a2e] bg-transparent"
+            >
+              {runAllActive ? (
+                <Loader2 className="h-2.5 w-2.5 animate-spin mr-1" />
+              ) : (
+                <Play className="h-2.5 w-2.5 mr-1" />
+              )}
+              Run All
+            </Button>
+          </div>
 
-            <div className="space-y-1.5">
-              {testCases.map((tc) => {
-                const result = results.get(tc.id);
-                const verdict = getPassFail(tc);
-                const isExpanded = expandedId === tc.id;
+          <div className="space-y-1.5">
+            {testCases.map((tc) => {
+              const result = results.get(tc.id);
+              const verdict = getPassFail(tc);
+              const isExpanded = expandedId === tc.id;
 
-                return (
-                  <div
-                    key={tc.id}
-                    className="section-card card-textured overflow-hidden rounded-lg border border-[oklch(0.72_0.08_285_/_0.15)]"
+              return (
+                <div
+                  key={tc.id}
+                  className="litmus-card overflow-hidden"
+                  style={{ "--card-accent": "#34d399" } as React.CSSProperties}
+                >
+                  <button
+                    onClick={() => setExpandedId(isExpanded ? null : tc.id)}
+                    className="w-full px-3 py-2 flex items-center justify-between text-left hover:bg-[#ffffff06] transition-colors"
                   >
-                    <button
-                      onClick={() => setExpandedId(isExpanded ? null : tc.id)}
-                      className="w-full px-3 py-2 flex items-center justify-between text-left hover:bg-muted/30 transition-colors"
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <div className="shrink-0">
-                          {verdict === "pass" && (
-                            <div className="h-4 w-4 rounded-full bg-emerald-500/10 flex items-center justify-center">
-                              <Check className="h-2.5 w-2.5 text-emerald-600" />
-                            </div>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="shrink-0">
+                        {verdict === "pass" && (
+                          <div className="h-4 w-4 rounded-full bg-emerald-500/10 flex items-center justify-center">
+                            <Check className="h-2.5 w-2.5 text-emerald-400" />
+                          </div>
+                        )}
+                        {verdict === "fail" && (
+                          <div className="h-4 w-4 rounded-full bg-red-500/10 flex items-center justify-center">
+                            <X className="h-2.5 w-2.5 text-red-400" />
+                          </div>
+                        )}
+                        {verdict === "pending" && (
+                          <div className="h-4 w-4 rounded-full bg-[#12122a] flex items-center justify-center">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#33334a]" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="text-[11px] font-medium truncate text-[#d0d0e0]">{tc.name}</h4>
+                        <div className="flex items-center gap-1.5 mt-0.5">
+                          <Badge variant="outline" className="text-[10px] font-mono px-1 py-0 h-3.5 border-[#1a1a2e] text-[#48485e]">
+                            {tc.method}
+                          </Badge>
+                          <span className="text-[10px] text-[#33334a]">
+                            {tc.expectedStatus}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {result && (
+                        <span className="text-[10px] tabular-nums text-[#48485e]">
+                          {result.duration}ms
+                        </span>
+                      )}
+                      {isExpanded ? <ChevronUp className="h-3 w-3 text-[#48485e]" /> : <ChevronDown className="h-3 w-3 text-[#48485e]" />}
+                    </div>
+                  </button>
+
+                  {isExpanded && (
+                    <div className="border-t border-[#12122a] px-3 py-2.5 space-y-2">
+                      <p className="text-[11px] text-[#48485e]">{tc.description}</p>
+
+                      <div className="text-[11px] font-mono bg-[#08080f] rounded p-2 space-y-0.5 text-[#42425a]">
+                        <div className="truncate"><span className="text-[#33334a]">URL:</span> {tc.url}</div>
+                        {tc.body && (
+                          <div className="truncate"><span className="text-[#33334a]">Body:</span> {typeof tc.body === "string" ? tc.body : JSON.stringify(tc.body)}</div>
+                        )}
+                      </div>
+
+                      {result && (
+                        <div className={`text-[11px] rounded p-2 space-y-1 ${
+                          verdict === "pass"
+                            ? "bg-emerald-500/5 border border-emerald-500/15"
+                            : "bg-red-500/5 border border-red-500/15"
+                        }`}>
+                          <div className="flex items-center justify-between">
+                            <span className="font-medium text-[#d0d0e0]">{result.status} {result.statusText}</span>
+                            <span className="text-[#48485e]">{result.duration}ms</span>
+                          </div>
+                          {result.body && (
+                            <pre className="max-h-20 overflow-auto text-[10px] text-[#42425a] whitespace-pre-wrap">
+                              {result.body.slice(0, 300)}{result.body.length > 300 ? "..." : ""}
+                            </pre>
                           )}
                           {verdict === "fail" && (
-                            <div className="h-4 w-4 rounded-full bg-red-500/10 flex items-center justify-center">
-                              <X className="h-2.5 w-2.5 text-red-600" />
-                            </div>
-                          )}
-                          {verdict === "pending" && (
-                            <div className="h-4 w-4 rounded-full bg-muted flex items-center justify-center">
-                              <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/30" />
-                            </div>
+                            <p className="text-red-400 text-[10px]">
+                              Expected {tc.expectedStatus}, got {result.status}
+                            </p>
                           )}
                         </div>
-                        <div className="min-w-0">
-                          <h4 className="text-[11px] font-medium truncate">{tc.name}</h4>
-                          <div className="flex items-center gap-1.5 mt-0.5">
-                            <Badge variant="outline" className="text-[10px] font-mono px-1 py-0 h-3.5 border-border/20">
-                              {tc.method}
-                            </Badge>
-                            <span className="text-[10px] text-muted-foreground/50">
-                              {tc.expectedStatus}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {result && (
-                          <span className="text-[10px] tabular-nums text-muted-foreground/50">
-                            {result.duration}ms
-                          </span>
-                        )}
-                        {isExpanded ? <ChevronUp className="h-3 w-3 text-muted-foreground" /> : <ChevronDown className="h-3 w-3 text-muted-foreground" />}
-                      </div>
-                    </button>
+                      )}
 
-                    {isExpanded && (
-                      <div className="border-t border-[oklch(0.72_0.08_285_/_0.12)] px-3 py-2.5 space-y-2">
-                        <p className="text-[11px] text-muted-foreground">{tc.description}</p>
-
-                        <div className="text-[11px] font-mono bg-muted/30 rounded p-2 space-y-0.5">
-                          <div className="truncate"><span className="text-muted-foreground/50">URL:</span> {tc.url}</div>
-                          {tc.body && (
-                            <div className="truncate"><span className="text-muted-foreground/50">Body:</span> {typeof tc.body === "string" ? tc.body : JSON.stringify(tc.body)}</div>
+                      {!result && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={(e) => { e.stopPropagation(); runTest(tc); }}
+                          disabled={!!executingId}
+                          className="text-[11px] h-6 px-2 border-[#1a1a2e] bg-transparent"
+                        >
+                          {executingId === tc.id ? (
+                            <Loader2 className="h-2.5 w-2.5 animate-spin mr-1" />
+                          ) : (
+                            <Play className="h-2.5 w-2.5 mr-1" />
                           )}
-                        </div>
-
-                        {result && (
-                          <div className={`text-[11px] rounded p-2 space-y-1 ${
-                            verdict === "pass"
-                              ? "bg-emerald-500/5 border border-emerald-500/15"
-                              : "bg-red-500/5 border border-red-500/15"
-                          }`}>
-                            <div className="flex items-center justify-between">
-                              <span className="font-medium">{result.status} {result.statusText}</span>
-                              <span className="text-muted-foreground/50">{result.duration}ms</span>
-                            </div>
-                            {result.body && (
-                              <pre className="max-h-20 overflow-auto text-[10px] text-muted-foreground whitespace-pre-wrap">
-                                {result.body.slice(0, 300)}{result.body.length > 300 ? "..." : ""}
-                              </pre>
-                            )}
-                            {verdict === "fail" && (
-                              <p className="text-red-600 text-[10px]">
-                                Expected {tc.expectedStatus}, got {result.status}
-                              </p>
-                            )}
-                          </div>
-                        )}
-
-                        {!result && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={(e) => { e.stopPropagation(); runTest(tc); }}
-                            disabled={!!executingId}
-                            className="text-[11px] h-6 px-2"
-                          >
-                            {executingId === tc.id ? (
-                              <Loader2 className="h-2.5 w-2.5 animate-spin mr-1" />
-                            ) : (
-                              <Play className="h-2.5 w-2.5 mr-1" />
-                            )}
-                            Run
-                          </Button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+                          Run
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
-        </ScrollArea>
+        </div>
       )}
     </div>
   );
