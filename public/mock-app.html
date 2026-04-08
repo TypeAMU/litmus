@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DemoApp</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f6fa;
+      --surface: #ffffff;
+      --border: #e2e4ea;
+      --text: #1a1d27;
+      --text-muted: #6b7280;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --success: #16a34a;
+      --radius: 8px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ── Automation Highlight ── */
+    .automation-highlight {
+      outline: 2px solid #34d399 !important;
+      outline-offset: 2px;
+      transition: outline 0.1s;
+    }
+
+    @keyframes automation-flash {
+      0%   { background-color: rgba(52, 211, 153, 0.35); }
+      100% { background-color: transparent; }
+    }
+
+    .automation-flash {
+      animation: automation-flash 0.4s ease-out;
+    }
+
+    /* ── Nav ── */
+    .nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-logo {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--primary);
+      letter-spacing: -0.3px;
+      margin-right: 8px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-link {
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      border: none;
+      background: none;
+      font-size: 14px;
+    }
+
+    .nav-link:hover { background: var(--bg); color: var(--text); }
+    .nav-link.active { background: #ede9fe; color: var(--primary); }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .btn-logout {
+      padding: 6px 14px;
+      border-radius: var(--radius);
+      border: none;
+      background: var(--danger);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-logout:hover { background: var(--danger-hover); }
+
+    /* ── Page shell ── */
+    .page { padding: 32px 32px 48px; max-width: 900px; margin: 0 auto; }
+
+    /* ── Login ── */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f5f6fa 0%, #e8eaf2 100%);
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 40px;
+      width: 360px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .login-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .login-subtitle {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-bottom: 28px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+
+    .form-label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 6px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 10px;
+      border-radius: var(--radius);
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-top: 8px;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .forgot-link {
+      display: block;
+      text-align: center;
+      margin-top: 16px;
+      color: var(--primary);
+      font-size: 13px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .forgot-link:hover { text-decoration: underline; }
+
+    .error-banner {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      border-radius: var(--radius);
+      color: var(--danger);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 18px;
+    }
+
+    /* ── Dashboard ── */
+    .page-header { margin-bottom: 28px; }
+    .page-title { font-size: 22px; font-weight: 700; color: var(--text); }
+    .page-subtitle { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label { font-size: 12px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-value { font-size: 26px; font-weight: 700; color: var(--text); margin-top: 6px; }
+    .stat-delta {
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .stat-delta.positive { color: var(--success); }
+    .stat-delta.neutral { color: var(--text-muted); }
+
+    /* ── Table ── */
+    .section-title { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    th {
+      background: var(--bg);
+      text-align: left;
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fafafa; }
+
+    /* ── Settings ── */
+    .settings-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      max-width: 540px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toggle-label { font-weight: 500; font-size: 14px; }
+    .toggle-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .toggle {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      cursor: pointer;
+    }
+
+    .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      background: #d1d5db;
+      transition: background 0.2s;
+    }
+
+    .toggle input:checked + .toggle-track { background: var(--primary); }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.2s;
+      pointer-events: none;
+    }
+
+    .toggle input:checked ~ .toggle-thumb { transform: translateX(18px); }
+
+    .btn-save {
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 20px;
+      border-radius: var(--radius);
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-top: 20px;
+    }
+
+    .btn-save:hover { background: var(--primary-hover); }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #166534;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      z-index: 9999;
+      animation: toast-in 0.25s ease-out;
+    }
+
+    @keyframes toast-in {
+      from { transform: translateY(16px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    /* ── Profile ── */
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      max-width: 480px;
+    }
+
+    .profile-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .profile-field { margin-bottom: 16px; }
+    .profile-field-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); margin-bottom: 4px; }
+    .profile-field-value { font-size: 15px; font-weight: 500; color: var(--text); }
+
+    .btn-edit {
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: not-allowed;
+      margin-top: 8px;
+      opacity: 0.6;
+    }
+
+    /* ── Select ── */
+    .form-select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
+    }
+  </style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// ─── App State ────────────────────────────────────────────────────────────────
+
+const state = {
+  loggedIn: false,
+  user: null,
+  screen: '/login'
+};
+
+const VALID_EMAIL = 'admin@litmus.io';
+const VALID_PASS  = 'password123';
+
+// ─── Router ───────────────────────────────────────────────────────────────────
+
+function getScreen() {
+  const hash = location.hash.replace('#', '') || '/login';
+  return hash;
+}
+
+function navigate(path) {
+  if (!path.startsWith('/')) path = '/' + path;
+  const protected_ = ['/dashboard', '/settings', '/profile'];
+  if (protected_.includes(path) && !state.loggedIn) {
+    location.hash = '#/login';
+    return;
+  }
+  state.screen = path;
+  location.hash = '#' + path;
+  render();
+}
+
+window.addEventListener('hashchange', () => {
+  const screen = getScreen();
+  const protected_ = ['/dashboard', '/settings', '/profile'];
+  if (protected_.includes(screen) && !state.loggedIn) {
+    location.hash = '#/login';
+    return;
+  }
+  state.screen = screen;
+  render();
+});
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+
+function render() {
+  const app = document.getElementById('app');
+  switch (state.screen) {
+    case '/login':     app.innerHTML = renderLogin();     bindLogin();     break;
+    case '/dashboard': app.innerHTML = renderDashboard(); bindDashboard(); break;
+    case '/settings':  app.innerHTML = renderSettings();  bindSettings();  break;
+    case '/profile':   app.innerHTML = renderProfile();   bindProfile();   break;
+    default:
+      location.hash = '#/login';
+  }
+}
+
+// ─── Nav ──────────────────────────────────────────────────────────────────────
+
+function renderNav(active) {
+  return `
+    <nav class="nav">
+      <span class="nav-logo">DemoApp</span>
+      <div class="nav-links">
+        <button class="nav-link ${active === 'dashboard' ? 'active' : ''}" onclick="navigate('/dashboard')">Dashboard</button>
+        <button class="nav-link ${active === 'settings'  ? 'active' : ''}" onclick="navigate('/settings')">Settings</button>
+        <button class="nav-link ${active === 'profile'   ? 'active' : ''}" onclick="navigate('/profile')">Profile</button>
+      </div>
+      <div class="nav-right">
+        <div class="avatar">A</div>
+        <button class="btn-logout" id="logoutBtn">Logout</button>
+      </div>
+    </nav>
+  `;
+}
+
+// ─── Login Screen ─────────────────────────────────────────────────────────────
+
+function renderLogin(error) {
+  return `
+    <div class="login-wrap">
+      <div class="login-card">
+        <div class="login-title">Welcome back</div>
+        <div class="login-subtitle">Sign in to your account</div>
+        ${error ? `<div class="error-banner" id="loginError">Invalid email or password</div>` : ''}
+        <div class="form-group">
+          <label class="form-label" for="emailInput">Email</label>
+          <input class="form-input" id="emailInput" name="email" type="text" placeholder="Email" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="passwordInput">Password</label>
+          <input class="form-input" id="passwordInput" name="password" type="password" placeholder="Password" autocomplete="current-password" />
+        </div>
+        <button class="btn-primary" id="signInBtn">Sign In</button>
+        <a class="forgot-link" id="forgotLink">Forgot password?</a>
+      </div>
+    </div>
+  `;
+}
+
+function bindLogin() {
+  document.getElementById('signInBtn').addEventListener('click', handleLogin);
+  document.getElementById('passwordInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleLogin();
+  });
+}
+
+function handleLogin() {
+  const email = document.getElementById('emailInput').value;
+  const pass  = document.getElementById('passwordInput').value;
+  if (email === VALID_EMAIL && pass === VALID_PASS) {
+    state.loggedIn = true;
+    state.user = { email, name: 'Admin' };
+    navigate('/dashboard');
+  } else {
+    document.getElementById('app').innerHTML = renderLogin(true);
+    bindLogin();
+  }
+}
+
+// ─── Dashboard Screen ─────────────────────────────────────────────────────────
+
+function renderDashboard() {
+  return renderNav('dashboard') + `
+    <div class="page">
+      <div class="page-header">
+        <div class="page-title">Welcome back, Admin</div>
+        <div class="page-subtitle">Here's your overview for today</div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Users</div>
+          <div class="stat-value">2,847</div>
+          <div class="stat-delta positive">↑ +12.5% from last month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Revenue</div>
+          <div class="stat-value">$48.2K</div>
+          <div class="stat-delta positive">↑ +8.1% from last month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Uptime</div>
+          <div class="stat-value">99.9%</div>
+          <div class="stat-delta neutral">Last 30 days</div>
+        </div>
+      </div>
+
+      <div class="section-title">Recent Activity</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>User</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>User login</td>
+              <td>alice@example.com</td>
+              <td>Apr 8, 2026</td>
+            </tr>
+            <tr>
+              <td>Settings updated</td>
+              <td>bob@example.com</td>
+              <td>2026-04-07</td>
+            </tr>
+            <tr>
+              <td>Report exported</td>
+              <td>carol@example.com</td>
+              <td>Apr 7</td>
+            </tr>
+            <tr>
+              <td>New user invited</td>
+              <td>dave@example.com</td>
+              <td>04/06/2026</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function bindDashboard() {
+  // Bug #2: Logout does NOT clear session or redirect — intentionally broken
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    console.log('Logout clicked (bug: session not cleared, no redirect)');
+  });
+}
+
+// ─── Settings Screen ──────────────────────────────────────────────────────────
+
+function renderSettings() {
+  return renderNav('settings') + `
+    <div class="page">
+      <div class="page-header">
+        <div class="page-title">Settings</div>
+        <div class="page-subtitle">Manage your account preferences</div>
+      </div>
+
+      <div class="settings-card">
+        <div class="form-group">
+          <label class="form-label" for="displayNameInput">Display Name</label>
+          <input class="form-input" id="displayNameInput" name="displayName" type="text" value="Admin" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="settingsEmailInput">Email</label>
+          <!-- Bug #1: No validation — accepts anything -->
+          <input class="form-input" id="settingsEmailInput" name="settingsEmail" type="text" value="admin@litmus.io" />
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Email Notifications</div>
+            <div class="toggle-desc">Receive updates and alerts via email</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="notificationsToggle" data-name="notifications" checked />
+            <span class="toggle-track"></span>
+            <span class="toggle-thumb"></span>
+          </label>
+        </div>
+
+        <div class="form-group" style="margin-top:16px">
+          <label class="form-label" for="timezoneSelect">Timezone</label>
+          <select class="form-select" id="timezoneSelect" name="timezone">
+            <option value="utc-12">UTC-12 Baker Island</option>
+            <option value="utc-8" selected>UTC-8 Pacific</option>
+            <option value="utc-5">UTC-5 Eastern</option>
+            <option value="utc-0">UTC+0 Greenwich</option>
+            <option value="utc+1">UTC+1 Central Europe</option>
+            <option value="utc+5.5">UTC+5:30 India</option>
+            <option value="utc+8">UTC+8 China</option>
+            <option value="utc+9">UTC+9 Japan</option>
+          </select>
+        </div>
+
+        <!-- Bug #5: Save shows success even with no changes -->
+        <button class="btn-save" id="saveSettingsBtn">Save Changes</button>
+      </div>
+    </div>
+  `;
+}
+
+function bindSettings() {
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    console.log('Logout clicked (bug: session not cleared, no redirect)');
+  });
+  document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+    showToast('Settings saved successfully');
+  });
+}
+
+function showToast(msg) {
+  const existing = document.getElementById('toastEl');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.id = 'toastEl';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ─── Profile Screen ───────────────────────────────────────────────────────────
+
+function renderProfile() {
+  return renderNav('profile') + `
+    <div class="page">
+      <div class="page-header">
+        <div class="page-title">Profile</div>
+        <div class="page-subtitle">Your account information</div>
+      </div>
+
+      <div class="profile-card">
+        <div class="profile-avatar">A</div>
+
+        <div class="profile-field">
+          <div class="profile-field-label">Name</div>
+          <div class="profile-field-value">Admin</div>
+        </div>
+        <div class="profile-field">
+          <div class="profile-field-label">Email</div>
+          <div class="profile-field-value">admin@litmus.io</div>
+        </div>
+        <div class="profile-field">
+          <div class="profile-field-label">Role</div>
+          <div class="profile-field-value">Administrator</div>
+        </div>
+        <div class="profile-field">
+          <div class="profile-field-label">Member Since</div>
+          <div class="profile-field-value">January 2024</div>
+        </div>
+
+        <!-- Bug #3: disabled with no tooltip or aria-label -->
+        <button class="btn-edit" disabled id="editProfileBtn">Edit Profile</button>
+      </div>
+    </div>
+  `;
+}
+
+function bindProfile() {
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    console.log('Logout clicked (bug: session not cleared, no redirect)');
+  });
+  // Edit Profile button is disabled — no handler needed
+}
+
+// ─── Element Resolver ─────────────────────────────────────────────────────────
+
+function resolveElement(selector) {
+  if (!selector) return null;
+  const sel = selector.trim();
+
+  // 1. Button or link by text content (case-insensitive)
+  const btns = document.querySelectorAll('button, a, [role="button"]');
+  for (const el of btns) {
+    if (el.textContent.trim().toLowerCase() === sel.toLowerCase()) return el;
+  }
+
+  // 2. Input by name or placeholder
+  const byName = document.querySelector(`[name="${sel}"]`);
+  if (byName) return byName;
+  const byPlaceholder = document.querySelector(`[placeholder="${sel}"]`);
+  if (byPlaceholder) return byPlaceholder;
+
+  // 3. data-testid
+  const byTestId = document.querySelector(`[data-testid="${sel}"]`);
+  if (byTestId) return byTestId;
+
+  // 4. data-name
+  const byDataName = document.querySelector(`[data-name="${sel}"]`);
+  if (byDataName) return byDataName;
+
+  // 5. Broader text content search
+  const allEls = document.querySelectorAll('button, a, label, h1, h2, h3, p, span, div');
+  for (const el of allEls) {
+    if (el.children.length === 0 && el.textContent.trim().toLowerCase().includes(sel.toLowerCase())) {
+      return el;
+    }
+  }
+
+  // 6. CSS selector fallback
+  try { return document.querySelector(sel); } catch (_) { return null; }
+}
+
+// ─── Visual Feedback ──────────────────────────────────────────────────────────
+
+function highlightEl(el) {
+  if (!el) return;
+  el.classList.add('automation-highlight');
+  setTimeout(() => el.classList.remove('automation-highlight'), 500);
+}
+
+function flashEl(el) {
+  if (!el) return;
+  el.classList.remove('automation-flash');
+  void el.offsetWidth; // reflow
+  el.classList.add('automation-flash');
+  setTimeout(() => el.classList.remove('automation-flash'), 500);
+}
+
+// ─── Fill Animation ───────────────────────────────────────────────────────────
+
+function fillCharByChar(el, value) {
+  return new Promise(resolve => {
+    el.value = '';
+    el.focus();
+    let i = 0;
+    function next() {
+      if (i >= value.length) { resolve(); return; }
+      el.value += value[i++];
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      setTimeout(next, 45);
+    }
+    next();
+  });
+}
+
+// ─── Snapshot ─────────────────────────────────────────────────────────────────
+
+function captureSnapshot() {
+  const elements = [];
+  const errors = [];
+
+  // inputs
+  document.querySelectorAll('input').forEach(el => {
+    if (el.type === 'checkbox') {
+      elements.push({
+        type: 'toggle',
+        name: el.name || el.dataset.name || undefined,
+        checked: el.checked,
+        enabled: !el.disabled
+      });
+    } else {
+      elements.push({
+        type: 'input',
+        name: el.name || undefined,
+        placeholder: el.placeholder || undefined,
+        value: el.value,
+        enabled: !el.disabled
+      });
+    }
+  });
+
+  // selects
+  document.querySelectorAll('select').forEach(el => {
+    elements.push({
+      type: 'select',
+      name: el.name || undefined,
+      value: el.value,
+      text: el.options[el.selectedIndex]?.text,
+      enabled: !el.disabled
+    });
+  });
+
+  // buttons
+  document.querySelectorAll('button').forEach(el => {
+    elements.push({
+      type: 'button',
+      text: el.textContent.trim(),
+      enabled: !el.disabled
+    });
+  });
+
+  // links / nav buttons with onclick
+  document.querySelectorAll('a').forEach(el => {
+    elements.push({
+      type: 'link',
+      text: el.textContent.trim()
+    });
+  });
+
+  // headings & key text
+  document.querySelectorAll('h1, h2, h3, .page-title, .login-title').forEach(el => {
+    elements.push({ type: 'text', content: el.textContent.trim() });
+  });
+
+  // errors on screen
+  const errBanner = document.getElementById('loginError');
+  if (errBanner) errors.push(errBanner.textContent.trim());
+
+  return {
+    screen: state.screen,
+    url: location.hash || '#/login',
+    elements,
+    errors
+  };
+}
+
+// ─── Command Handlers ─────────────────────────────────────────────────────────
+
+async function handleCommand(msg) {
+  const { id, action } = msg;
+
+  function ok(detail, extra) {
+    window.parent.postMessage({ type: 'result', id, status: 'ok', detail, ...extra }, '*');
+  }
+  function fail(detail) {
+    window.parent.postMessage({ type: 'result', id, status: 'fail', detail }, '*');
+  }
+
+  switch (action) {
+
+    case 'navigate': {
+      const path = msg.path || '/login';
+      navigate(path);
+      ok(`Navigated to ${path}`);
+      break;
+    }
+
+    case 'fill': {
+      const el = resolveElement(msg.selector);
+      if (!el) { fail(`Element not found: ${msg.selector}`); break; }
+      highlightEl(el);
+      await fillCharByChar(el, msg.value || '');
+      ok(`Filled '${msg.selector}' with '${msg.value}'`);
+      break;
+    }
+
+    case 'click': {
+      const el = resolveElement(msg.selector);
+      if (!el) { fail(`Element not found: ${msg.selector}`); break; }
+      highlightEl(el);
+      flashEl(el);
+      el.click();
+      ok(`Clicked '${msg.selector}'`);
+      break;
+    }
+
+    case 'clear': {
+      const el = resolveElement(msg.selector);
+      if (!el) { fail(`Element not found: ${msg.selector}`); break; }
+      highlightEl(el);
+      if ('value' in el) { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); }
+      ok(`Cleared '${msg.selector}'`);
+      break;
+    }
+
+    case 'assert': {
+      const el = resolveElement(msg.selector);
+      // exists check
+      if (msg.exists === true) {
+        if (el) { ok(`Element '${msg.selector}' exists`); }
+        else    { fail(`Element '${msg.selector}' not found`); }
+        break;
+      }
+      if (msg.exists === false) {
+        if (!el) { ok(`Element '${msg.selector}' correctly absent`); }
+        else     { fail(`Element '${msg.selector}' exists but expected absent`); }
+        break;
+      }
+      // text check
+      if (msg.text !== undefined) {
+        if (!el) { fail(`Element '${msg.selector}' not found`); break; }
+        const actual = el.textContent.trim();
+        if (actual.includes(msg.text)) {
+          ok(`'${msg.selector}' contains text '${msg.text}'`);
+        } else {
+          fail(`'${msg.selector}' text mismatch: expected '${msg.text}', got '${actual}'`);
+        }
+        break;
+      }
+      // default: just check exists
+      if (el) { ok(`Element '${msg.selector}' found`); }
+      else    { fail(`Element '${msg.selector}' not found`); }
+      break;
+    }
+
+    case 'wait': {
+      const ms = Math.min(msg.ms || 500, 5000);
+      await new Promise(r => setTimeout(r, ms));
+      ok(`Waited ${ms}ms`);
+      break;
+    }
+
+    case 'snapshot': {
+      const snap = captureSnapshot();
+      ok(`Snapshot captured for ${snap.screen}`, {
+        screen: snap.screen,
+        url: snap.url,
+        elements: snap.elements,
+        errors: snap.errors
+      });
+      break;
+    }
+
+    default:
+      fail(`Unknown action: ${action}`);
+  }
+}
+
+// ─── postMessage Listener ─────────────────────────────────────────────────────
+
+window.addEventListener('message', async (event) => {
+  const msg = event.data;
+  if (!msg || msg.type !== 'command') return;
+  await handleCommand(msg);
+});
+
+// ─── Boot ─────────────────────────────────────────────────────────────────────
+
+state.screen = getScreen() || '/login';
+if (['/dashboard', '/settings', '/profile'].includes(state.screen) && !state.loggedIn) {
+  state.screen = '/login';
+  location.hash = '#/login';
+}
+render();
+</script>
+</body>
+</html>
