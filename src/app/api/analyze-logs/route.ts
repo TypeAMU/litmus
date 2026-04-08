@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { getLogCategory } from "@/lib/log-analysis";
+import { preprocessLogcat } from "@/lib/logcat-parser";
 
 const client = new Anthropic();
 
@@ -20,7 +21,15 @@ export async function POST(request: Request) {
     ? logs.slice(-100_000)
     : logs;
 
-  const systemPrompt = `${category.prompt}\n\n--- LOGS START ---\n${truncatedLogs}\n--- LOGS END ---`;
+  // Preprocess logcat: parse, filter noise, prioritize crashes
+  const { isLogcatFormat, preprocessed } = preprocessLogcat(truncatedLogs);
+
+  const logContent = isLogcatFormat ? preprocessed : truncatedLogs;
+  const logcatNote = isLogcatFormat
+    ? "\n\nNote: These logs are ADB logcat output. Noise tags (Choreographer, GC, InputDispatcher, etc.) have been filtered. Crashes and ANRs are highlighted at the top. Focus your analysis on the meaningful entries.\n"
+    : "";
+
+  const systemPrompt = `${category.prompt}${logcatNote}\n\n--- LOGS START ---\n${logContent}\n--- LOGS END ---`;
 
   const chatMessages = messages && Array.isArray(messages) && messages.length > 0
     ? messages.map((m: { role: string; content: string }) => ({

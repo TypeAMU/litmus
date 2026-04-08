@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +12,9 @@ import {
   ChevronDown,
   ChevronUp,
   Play,
+  Smartphone,
 } from "lucide-react";
+import { isLogcat, parseLogcat, filterLogcat, type LogcatStats } from "@/lib/logcat-parser";
 
 function cleanMarkdown(text: string) {
   return text.replace(/<br\s*\/?>/gi, "\n");
@@ -40,6 +42,23 @@ interface CategoryResult {
   status: "pending" | "generating" | "complete" | "error";
   content: string;
 }
+
+const SAMPLE_LOGCAT = `04-08 10:15:32.001  1234  1234 E AndroidRuntime: FATAL EXCEPTION: main
+04-08 10:15:32.001  1234  1234 E AndroidRuntime: Process: com.example.myapp, PID: 1234
+04-08 10:15:32.001  1234  1234 E AndroidRuntime: java.lang.NullPointerException: Attempt to invoke virtual method 'void android.widget.TextView.setText(java.lang.CharSequence)' on a null object reference
+04-08 10:15:32.001  1234  1234 E AndroidRuntime: 	at com.example.myapp.MainActivity.onCreate(MainActivity.java:42)
+04-08 10:15:32.001  1234  1234 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8051)
+04-08 10:15:30.100  1234  1250 I Choreographer: Skipped 47 frames!  The application may be doing too much work on its main thread.
+04-08 10:15:30.200  1234  1260 D art     : GC_FOR_ALLOC freed 2048K, 25% free 8192K/10240K
+04-08 10:15:31.500  1234  1234 W ActivityManager: Force finishing activity com.example.myapp/.MainActivity
+04-08 10:15:31.800  1234  1234 E WindowManager: Token null is not valid; is your activity running?
+04-08 10:15:29.000  1234  1234 I InputDispatcher: Delivering touch to (1234): action=0
+04-08 10:15:29.500  5678  5678 W System.err: at okhttp3.internal.connection.RealCall.execute(RealCall.java:66)
+04-08 10:15:33.000  1234  1234 E SQLiteDatabase: Error inserting values ContentValues size=3
+04-08 10:15:33.000  1234  1234 E SQLiteDatabase: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: users.email
+04-08 10:15:34.000   890   890 E NetworkMonitor: DNS probe failed for connectivitycheck.gstatic.com
+04-08 10:15:35.000  1234  1270 W OkHttp  : A]connection was leaked. Did you forget to close a response body?
+04-08 10:15:36.000  1234  1234 E SharedPreferences: Couldn't create directory for SharedPreferences file /data/data/com.example.myapp/shared_prefs`;
 
 const SAMPLE_LOGS = `2026-04-08T10:15:32.001Z [ERROR] ConnectionPool - Failed to acquire connection: pool exhausted (max=10, active=10, idle=0)
 2026-04-08T10:15:32.003Z [WARN] RequestHandler - Retry attempt 1/3 for POST /api/orders
@@ -69,6 +88,15 @@ export function LogPanel() {
   const analyzingRef = useRef(false);
 
   const hasResults = results.length > 0;
+
+  // Logcat detection + stats (computed from current log input)
+  const logcatInfo = useMemo(() => {
+    if (!logs.trim()) return null;
+    if (!isLogcat(logs)) return null;
+    const { entries } = parseLogcat(logs);
+    const { stats } = filterLogcat(entries);
+    return stats;
+  }, [logs]);
 
   function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -200,6 +228,11 @@ export function LogPanel() {
               />
             </div>
 
+            {/* Logcat detection banner */}
+            {logcatInfo && (
+              <LogcatBanner stats={logcatInfo} />
+            )}
+
             <div className="flex items-center justify-between mt-3">
               <div className="flex items-center gap-2">
                 <Button
@@ -215,7 +248,13 @@ export function LogPanel() {
                   onClick={() => setLogs(SAMPLE_LOGS)}
                   className="text-[11px] text-[#42425a] hover:text-[#d0d0e0] transition-colors underline underline-offset-2"
                 >
-                  Try sample
+                  Sample logs
+                </button>
+                <button
+                  onClick={() => setLogs(SAMPLE_LOGCAT)}
+                  className="text-[11px] text-[#42425a] hover:text-[#d0d0e0] transition-colors underline underline-offset-2"
+                >
+                  Sample logcat
                 </button>
               </div>
               <Button
@@ -325,6 +364,39 @@ export function LogPanel() {
         className="hidden"
         onChange={handleFileUpload}
       />
+    </div>
+  );
+}
+
+function LogcatBanner({ stats }: { stats: LogcatStats }) {
+  const errors = (stats.byLevel.E || 0) + (stats.byLevel.F || 0);
+  const warnings = stats.byLevel.W || 0;
+
+  return (
+    <div className="mt-2 px-3 py-2 rounded-lg border border-[#f59e0b20] bg-[#f59e0b06]">
+      <div className="flex items-center gap-2 mb-1.5">
+        <Smartphone className="h-3 w-3 text-[#f59e0b]" />
+        <span className="text-[11px] font-medium text-[#f59e0b]">ADB Logcat detected</span>
+        <span className="text-[10px] text-[#48485e]">- noise will be auto-filtered</span>
+      </div>
+      <div className="flex items-center gap-3 text-[10px] tabular-nums">
+        <span className="text-[#48485e]">{stats.total} entries</span>
+        {errors > 0 && (
+          <span className="text-red-400">{errors} error{errors !== 1 ? "s" : ""}</span>
+        )}
+        {warnings > 0 && (
+          <span className="text-yellow-500">{warnings} warning{warnings !== 1 ? "s" : ""}</span>
+        )}
+        {stats.crashCount > 0 && (
+          <span className="text-red-400 font-medium">{stats.crashCount} crash{stats.crashCount !== 1 ? "es" : ""}</span>
+        )}
+        {stats.anrCount > 0 && (
+          <span className="text-red-400 font-medium">{stats.anrCount} ANR{stats.anrCount !== 1 ? "s" : ""}</span>
+        )}
+        {stats.noiseFiltered > 0 && (
+          <span className="text-[#42425a]">{stats.noiseFiltered} noise filtered</span>
+        )}
+      </div>
     </div>
   );
 }
