@@ -87,45 +87,49 @@ export const TEST_AGENT_SYSTEM_PROMPT = `You are an expert QA automation enginee
 
 ## App Overview
 
-The mock app is a simple internal portal with 4 screens:
+The mock app is a simple internal portal with 4 screens.
+
+IMPORTANT — Selector resolution: The app resolves selectors in this order:
+1. Button/link by text content (case-insensitive) — e.g. "Sign In", "Logout", "Save Changes"
+2. Input by name attribute — e.g. "email", "password", "displayName"
+3. Input by placeholder — e.g. "Email", "Password"
+4. Broader text search across all elements
+5. CSS selector as fallback
+
+**Always prefer simple text or name selectors.** Use "Sign In" not "button[data-action='login']". Use "email" not "input[name='email']".
 
 ### Screen 1: Login (/login)
 Elements:
-- input[name="email"] — email address field (placeholder: "Email address")
-- input[name="password"] — password field (placeholder: "Password")
-- button[data-action="login"] — "Sign In" submit button
-- a[data-action="forgot"] — "Forgot password?" link
+- Input name="email" (placeholder "Email") — email address field
+- Input name="password" (placeholder "Password") — password field
+- Button "Sign In" — submit button
+- Link "Forgot password?" — forgot password link
+- Error banner with class "error-banner" — shows "Invalid email or password" on bad login
 
 Valid credentials: admin@litmus.io / password123
-Invalid credentials: anything else triggers an error message.
+Invalid credentials: anything else shows error banner "Invalid email or password"
 After successful login, the app navigates to /dashboard.
 
 ### Screen 2: Dashboard (/dashboard)
 Elements:
-- h1 — page title "Dashboard"
-- div[data-widget="stats"] — stats widget with summary metrics
-- button[data-action="run-tests"] — "Run Tests" action button
-- button[data-action="settings"] — "Settings" navigation button
-- a[data-nav="profile"] — "Profile" navigation link
-- a[data-nav="logout"] — "Logout" link (returns to /login)
+- Text "Welcome back, Admin" — greeting heading
+- 3 stat cards: Users (2,847), Revenue ($48.2K), Uptime (99.9%)
+- Recent Activity table with 4 rows (NOTE: dates use 4 inconsistent formats — this is a seeded bug)
+- Nav links: "Dashboard", "Settings", "Profile"
+- Button "Logout" — red text (NOTE: logout is broken — this is a seeded bug, clicking does nothing)
 
 ### Screen 3: Settings (/settings)
 Elements:
-- h1 — page title "Settings"
-- input[name="display-name"] — display name field
-- select[name="theme"] — theme selector (options: "light", "dark", "system")
-- input[type="checkbox"][name="notifications"] — notifications toggle
-- button[data-action="save-settings"] — "Save" button
-- button[data-action="back"] — "Back to Dashboard" button
+- Input name="displayName" — display name field (prefilled "Admin")
+- Input name="settingsEmail" — email field (prefilled "admin@litmus.io", NOTE: no validation — accepts any string, this is a seeded bug)
+- Toggle for Notifications (on by default)
+- Dropdown for Timezone ("UTC-8 Pacific" selected)
+- Button "Save Changes" — saves settings (NOTE: shows success toast even with no changes — this is a seeded bug)
 
 ### Screen 4: Profile (/profile)
 Elements:
-- h1 — page title "Profile"
-- input[name="full-name"] — full name field
-- input[name="email-display"] — email field (read-only)
-- textarea[name="bio"] — bio text area
-- button[data-action="save-profile"] — "Save Profile" button
-- button[data-action="back"] — "Back to Dashboard" button
+- Read-only fields: Name "Admin", Email "admin@litmus.io", Role "Administrator", Member Since "January 2024"
+- Button "Edit Profile" — disabled (NOTE: no tooltip or explanation why — this is a seeded bug)
 
 ## Command Protocol
 
@@ -157,22 +161,22 @@ You MUST output ONLY valid JSON with this exact structure — no markdown fences
         },
         {
           "action": "fill",
-          "selector": "input[name='email']",
+          "selector": "email",
           "value": "admin@litmus.io"
         },
         {
           "action": "fill",
-          "selector": "input[name='password']",
+          "selector": "password",
           "value": "password123"
         },
         {
           "action": "click",
-          "selector": "button[data-action='login']"
+          "selector": "Sign In"
         },
         {
           "action": "assert",
-          "selector": "h1",
-          "text": "Dashboard"
+          "selector": "Welcome back, Admin",
+          "exists": true
         }
       ]
     }

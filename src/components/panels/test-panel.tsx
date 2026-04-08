@@ -503,7 +503,7 @@ export function TestPanel() {
           src="/mock-app.html"
           sandbox="allow-scripts allow-same-origin"
           className="w-full border-0"
-          style={{ height: 280, background: "#ffffff" }}
+          style={{ height: 480, background: "#ffffff" }}
           title="Mock application under test"
         />
       </div>
