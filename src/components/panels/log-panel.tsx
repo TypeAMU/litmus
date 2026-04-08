@@ -4,7 +4,6 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
@@ -178,140 +177,145 @@ export function LogPanel() {
   const completedCount = results.filter((r) => r.status === "complete").length;
 
   return (
-    <div className="h-full flex flex-col">
+    <div className="flex flex-col gap-3">
       {/* Input section */}
       {!hasResults && (
-        <div className="flex flex-col p-4 gap-3">
+        <div className="flex flex-col gap-3">
           <div
-            className={`relative ${dragOver ? "ring-2 ring-[oklch(0.55_0.18_285_/_0.50)] rounded-lg" : ""}`}
-            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-            onDragLeave={() => setDragOver(false)}
-            onDrop={handleDrop}
+            className="litmus-card p-5"
+            style={{ "--card-accent": "#f59e0b" } as React.CSSProperties}
           >
-            <Textarea
-              value={logs}
-              onChange={(e) => setLogs(e.target.value)}
-              placeholder="Paste your logs here..."
-              className="min-h-[140px] max-h-[240px] resize-y text-[11px] font-mono leading-relaxed"
-              rows={8}
-            />
-          </div>
-
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => fileInputRef.current?.click()}
-                className="text-[11px] h-7 px-2"
-              >
-                <FileUp className="h-3 w-3 mr-1" />
-                Upload
-              </Button>
-              <button
-                onClick={() => setLogs(SAMPLE_LOGS)}
-                className="text-[11px] text-muted-foreground/50 hover:text-foreground/70 transition-colors underline underline-offset-2"
-              >
-                Try sample
-              </button>
-            </div>
-            <Button
-              onClick={startAnalysis}
-              disabled={!logs.trim() || isAnalyzing}
-              size="sm"
-              className="text-[11px] h-7 px-3"
+            <div
+              className={`relative ${dragOver ? "ring-2 ring-[#f59e0b50] rounded-lg" : ""}`}
+              onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={handleDrop}
             >
-              {isAnalyzing ? (
-                <Loader2 className="h-3 w-3 animate-spin mr-1" />
-              ) : (
-                <Play className="h-3 w-3 mr-1" />
-              )}
-              Analyze
-            </Button>
+              <Textarea
+                value={logs}
+                onChange={(e) => setLogs(e.target.value)}
+                placeholder="Paste your logs here..."
+                className="min-h-[140px] max-h-[240px] resize-y text-[11px] font-mono leading-relaxed bg-[#08080f] border-[#1a1a2e]"
+                rows={8}
+              />
+            </div>
+
+            <div className="flex items-center justify-between mt-3">
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="text-[11px] h-7 px-2 border-[#1a1a2e] bg-transparent"
+                >
+                  <FileUp className="h-3 w-3 mr-1" />
+                  Upload
+                </Button>
+                <button
+                  onClick={() => setLogs(SAMPLE_LOGS)}
+                  className="text-[11px] text-[#42425a] hover:text-[#d0d0e0] transition-colors underline underline-offset-2"
+                >
+                  Try sample
+                </button>
+              </div>
+              <Button
+                onClick={startAnalysis}
+                disabled={!logs.trim() || isAnalyzing}
+                size="sm"
+                className="text-[11px] h-7 px-3 bg-[#f59e0b] text-[#07070c] hover:bg-[#d4890a]"
+              >
+                {isAnalyzing ? (
+                  <Loader2 className="h-3 w-3 animate-spin mr-1" />
+                ) : (
+                  <Play className="h-3 w-3 mr-1" />
+                )}
+                Analyze
+              </Button>
+            </div>
           </div>
         </div>
       )}
 
       {/* Results */}
       {hasResults && (
-        <ScrollArea className="flex-1">
-          <div className="p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] tabular-nums text-muted-foreground/50">
-                {completedCount}/{results.length} analyzed
-              </span>
-              <button
-                onClick={() => setResults([])}
-                className="text-[11px] text-muted-foreground/50 hover:text-foreground/70 transition-colors underline underline-offset-2"
-              >
-                New analysis
-              </button>
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] tabular-nums text-[#48485e]">
+              {completedCount}/{results.length} analyzed
+            </span>
+            <button
+              onClick={() => setResults([])}
+              className="text-[11px] text-[#42425a] hover:text-[#d0d0e0] transition-colors underline underline-offset-2"
+            >
+              New analysis
+            </button>
+          </div>
+
+          {completedCount < results.length && (
+            <div className="w-full bg-[#12122a] rounded-full h-1 overflow-hidden">
+              <div
+                className="h-1 rounded-full transition-all duration-500"
+                style={{
+                  width: `${(completedCount / results.length) * 100}%`,
+                  background: "linear-gradient(90deg, #f59e0b, #d4890a)",
+                }}
+              />
             </div>
+          )}
 
-            {completedCount < results.length && (
-              <div className="w-full bg-muted/40 rounded-full h-1 overflow-hidden">
-                <div
-                  className="h-1 rounded-full transition-all duration-500"
-                  style={{
-                    width: `${(completedCount / results.length) * 100}%`,
-                    background: "linear-gradient(90deg, oklch(0.58 0.16 285), oklch(0.65 0.12 278))",
-                  }}
-                />
-              </div>
-            )}
-
-            <div className="space-y-2">
-              {results.map((result) => (
-                <div
-                  key={result.id}
-                  className="section-card card-textured overflow-hidden rounded-lg border border-[oklch(0.72_0.08_285_/_0.15)]"
+          <div className="space-y-2">
+            {results.map((result) => (
+              <div
+                key={result.id}
+                className="litmus-card overflow-hidden"
+                style={{ "--card-accent": "#f59e0b" } as React.CSSProperties}
+              >
+                <button
+                  onClick={() => result.status === "complete" && setExpandedId(expandedId === result.id ? null : result.id)}
+                  className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#ffffff06] transition-colors"
                 >
-                  <button
-                    onClick={() => result.status === "complete" && setExpandedId(expandedId === result.id ? null : result.id)}
-                    className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-muted/30 transition-colors"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-semibold text-xs">{result.title}</h3>
-                        {result.status === "generating" && (
-                          <Badge className="text-[10px] h-4 bg-[oklch(0.60_0.16_285_/_0.10)] text-[oklch(0.50_0.18_285)] border-[oklch(0.70_0.12_285_/_0.25)]">
-                            <Loader2 className="h-2 w-2 animate-spin mr-0.5" />
-                            Analyzing
-                          </Badge>
-                        )}
-                        {result.status === "complete" && (
-                          <Badge className="text-[10px] h-4 bg-[oklch(0.65_0.12_285_/_0.08)] text-[oklch(0.50_0.14_285)] border-[oklch(0.70_0.10_285_/_0.20)]">
-                            Done
-                          </Badge>
-                        )}
-                        {result.status === "error" && (
-                          <Badge variant="destructive" className="text-[10px] h-4">Error</Badge>
-                        )}
-                      </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-1.5 h-1.5 rounded-full bg-[#f59e0b] opacity-60" />
+                      <h3 className="font-semibold text-xs text-[#d0d0e0]">{result.title}</h3>
+                      {result.status === "generating" && (
+                        <Badge className="text-[10px] h-4 bg-[#f59e0b10] text-[#f59e0b] border-[#f59e0b30]">
+                          <Loader2 className="h-2 w-2 animate-spin mr-0.5" />
+                          Analyzing
+                        </Badge>
+                      )}
+                      {result.status === "complete" && (
+                        <Badge className="text-[10px] h-4 bg-[#f59e0b08] text-[#f59e0b90] border-[#f59e0b20]">
+                          Done
+                        </Badge>
+                      )}
+                      {result.status === "error" && (
+                        <Badge variant="destructive" className="text-[10px] h-4">Error</Badge>
+                      )}
                     </div>
-                    {result.status === "complete" && (
-                      <div className="shrink-0 text-muted-foreground">
-                        {expandedId === result.id ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                      </div>
-                    )}
-                  </button>
-
-                  {expandedId === result.id && result.status === "complete" && (
-                    <div className="border-t border-[oklch(0.72_0.08_285_/_0.12)]">
-                      <div className="px-4 py-3">
-                        <div className="section-content prose prose-sm max-w-none dark:prose-invert">
-                          <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-                            {cleanMarkdown(result.content)}
-                          </ReactMarkdown>
-                        </div>
-                      </div>
+                  </div>
+                  {result.status === "complete" && (
+                    <div className="shrink-0 text-[#48485e]">
+                      {expandedId === result.id ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                     </div>
                   )}
-                </div>
-              ))}
-            </div>
+                </button>
+
+                {expandedId === result.id && result.status === "complete" && (
+                  <div className="border-t border-[#12122a]">
+                    <div className="px-4 py-3">
+                      <div className="section-content prose prose-sm max-w-none dark:prose-invert">
+                        <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                          {cleanMarkdown(result.content)}
+                        </ReactMarkdown>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
           </div>
-        </ScrollArea>
+        </div>
       )}
 
       <input
